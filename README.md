@@ -1,91 +1,66 @@
 # PbTactical
 
-**Videojuego de disparos tácticos multijugador de código abierto**
+**0.1.0-dev · Dique 07 · Godot 4.5.1 · MIT**
 
-PbTactical es un videojuego independiente de disparos tácticos en primera persona (FPS), desarrollado con Godot 4 y C#.
+FPS táctico de PbtServers en desarrollo. En esta primera versión puedes practicar durante 90 segundos contra cuatro blancos móviles o enfrentarte a otros jugadores en una red local. El mapa, las figuras, el fusil y el sonido de disparo se generan por código.
 
-El objetivo del proyecto es ofrecer una experiencia competitiva inspirada en los FPS tácticos clásicos, con movimientos precisos, mecánicas de disparo basadas en la habilidad, servidores dedicados y un desarrollo abierto a la comunidad.
+## Jugar en Windows
 
-## Características previstas
+Si tienes el paquete portátil para Windows x64, extrae el ZIP completo y abre **JUGAR.bat**. Para empezar a 960 × 540 y 30 FPS, abre **PORTATIL.bat**. No hace falta abrir el editor. El paquete portátil incluye el motor y sus avisos de licencia en la carpeta `motor`.
 
-- Partidas competitivas multijugador de hasta 5 contra 5.
-- Servidores dedicados para Windows y Linux.
-- Sistema de red con servidor autoritativo.
-- Modos de juego por rondas.
-- Sistema económico para comprar armas y equipamiento.
-- Modo de colocación y desactivación de explosivos.
-- Armas con retroceso, dispersión y patrones de disparo.
-- Mapas originales diseñados para partidas competitivas.
-- Partidas privadas con amigos.
-- Sistema de espectadores y marcador.
-- Servidores configurables por la comunidad.
-- Compatibilidad con Docker y Pterodactyl.
-- Herramientas para desarrollar contenido adicional.
+Si has descargado el código desde GitHub, instala [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/), importa `project.godot` y pulsa **F5**. También puedes iniciar el juego directamente desde la raíz del proyecto con `godot --path .` si tienes el ejecutable en el PATH.
 
-## Tecnologías utilizadas
+Esta versión usa GDScript y el renderizador de compatibilidad OpenGL. El diseño inicial contemplaba C# y .NET. El prototipo actual funciona sin ese SDK. La resolución inicial es 1152 × 648 y el límite es de 60 FPS. Las opciones de bajo consumo están pensadas para portátiles de 8 GB, sin una medición de rendimiento en ese hardware.
 
-| Componente | Tecnología |
-|---|---|
-| Motor gráfico | Godot 4 |
-| Lenguaje principal | C# / .NET |
-| Comunicaciones | ENet / UDP |
-| Servidor dedicado | Linux / Windows |
-| Contenedores | Docker |
-| Administración | Pterodactyl |
-| Control de versiones | Git y GitHub |
-| Licencia del código original | MIT |
+## Entrenamiento
 
-## Objetivos del proyecto
+Selecciona **Entrenar**. Los blancos se mueven y reaparecen, sin devolver el fuego. El AR-07 tiene 30 balas por cargador y recargas ilimitadas de 1,65 segundos. Un impacto en la cabeza o tres en el cuerpo eliminan al blanco. El juego guarda tu mejor número de bajas en `user://practice.cfg`. Pulsa **Enter** al terminar para repetir.
 
-1. Crear un videojuego táctico totalmente independiente.
-2. Ofrecer una experiencia multijugador fluida y competitiva.
-3. Permitir alojar servidores privados sin depender de servicios oficiales.
-4. Facilitar la personalización de mapas, modos de juego y servidores.
-5. Mantener el código fuente disponible públicamente.
-6. Fomentar la participación de la comunidad.
+## Partida privada en LAN
 
-## Estado del desarrollo
+1. Un jugador elige **Crear partida LAN**. En Windows puede consultar su IPv4 local con `ipconfig`.
+2. Los demás escriben esa dirección en el menú y pulsan **Unirse a partida**. Para probar en el mismo ordenador usa `127.0.0.1`.
+3. Si Windows pide acceso para el juego, limítalo a la red privada de confianza. La conexión utiliza ENet sobre UDP en el puerto 27807.
 
-**Versión prevista:** 0.1.0-alpha
+La partida es un todos contra todos continuo con reaparición tras 1,6 segundos. El anfitrión puede jugar y admite hasta nueve invitados. Si sale, se cierra la partida. El servidor calcula movimiento, disparos, munición, daño y puntuaciones. No hay contraseñas ni autenticación. Usa esta versión solo en una LAN de confianza.
 
-**Estado:** planificación y desarrollo inicial.
+### Servidor dedicado
 
-La primera versión jugable tendrá como objetivo permitir partidas privadas entre varios jugadores, con movimiento, disparos, sistema de daño y un servidor dedicado funcional.
+En el paquete Windows, abre **SERVIDOR.bat** y deja la consola abierta. Con el código fuente y Godot en el PATH, ejecuta desde la carpeta del proyecto en Windows o Linux:
 
-## Instalación
+```sh
+godot --headless --path . -- --server
+```
 
-Las instrucciones de instalación y compilación se publicarán cuando esté disponible la primera versión funcional.
+El servidor dedicado admite hasta diez clientes. No inicies a la vez otra partida como anfitrión en el mismo puerto. En los clientes elige **Unirse a partida**. Para cerrar el servidor usa Ctrl+C.
 
-## Contribuciones
+## Controles
 
-PbTactical es un proyecto de código abierto.
+| Acción | Tecla |
+| --- | --- |
+| Moverse y mirar | WASD y ratón |
+| Caminar despacio / saltar | Mayús / Espacio |
+| Disparar / apuntar | Botón izquierdo / derecho |
+| Recargar | R |
+| Mostrar marcador | Mantener Tab |
+| Cambiar límite de 30 a 60 FPS o viceversa | F3 |
+| Pantalla completa | F11 |
+| Liberar el ratón o volver a jugar | Esc |
+| Volver al menú | Esc y luego M |
+| Salir desde el menú principal | Esc |
 
-Se aceptarán contribuciones relacionadas con:
+El reloj y las partidas en red siguen en marcha al liberar el ratón.
 
-- Programación y optimización.
-- Redes y servidores multijugador.
-- Diseño de mapas originales.
-- Modelos, animaciones y efectos propios.
-- Corrección de errores.
-- Traducciones y documentación.
-- Mejoras en la jugabilidad.
+## Desarrollo
 
-## Aviso legal
+- `main.tscn` inicia la partida. `game.gd` gestiona la simulación, el combate y la red.
+- `yard.gd` construye Dique 07, las colisiones y los modelos.
+- `hud.gd` contiene el menú, el marcador y la interfaz de juego.
 
-PbTactical es un proyecto independiente y no está afiliado, patrocinado ni respaldado por Valve Corporation.
+Probado con Godot 4.5.1 en Linux sin interfaz gráfica, en entrenamiento y con dos clientes locales conectados al servidor dedicado. Quedan por validar la ejecución gráfica en Windows, el rendimiento del portátil y las partidas entre equipos físicos.
 
-El proyecto no pretende distribuir ni incorporar código, mapas, texturas, sonidos, modelos u otros recursos protegidos de Counter-Strike.
-
-Las mecánicas se implementarán de forma independiente y los recursos utilizados deberán ser originales o disponer de licencias compatibles.
+**Próximos objetivos** — Equipos y rondas 5 contra 5, economía, objetivos de colocación y desactivación, espectadores y despliegue en Docker y Pterodactyl. Estas funciones siguen pendientes.
 
 ## Licencia
 
-El código fuente original de PbTactical se publica bajo la licencia MIT.
-
-Los recursos gráficos, sonidos, fuentes y dependencias de terceros pueden estar sujetos a licencias diferentes, que se documentarán individualmente.
-
-Consulta el archivo [LICENSE](LICENSE) para conocer los términos aplicables al código original.
-
----
-
-**PbTactical — Proyecto independiente de código abierto.**
+El código y los recursos originales generados por este proyecto se distribuyen bajo la [licencia MIT](LICENSE). Conserva el aviso de copyright y el texto de la licencia al redistribuirlos. [Godot Engine](https://godotengine.org/license/) y sus dependencias conservan sus propios avisos y licencias. El repositorio de código fuente no incluye los binarios del motor.
