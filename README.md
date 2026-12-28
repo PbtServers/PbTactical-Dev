@@ -64,3 +64,12 @@ Probado con Godot 4.5.1 en Linux sin interfaz gráfica, en entrenamiento y con d
 ## Licencia
 
 El código y los recursos originales generados por este proyecto se distribuyen bajo la [licencia MIT](LICENSE). Conserva el aviso de copyright y el texto de la licencia al redistribuirlos. [Godot Engine](https://godotengine.org/license/) y sus dependencias conservan sus propios avisos y licencias. El repositorio de código fuente no incluye los binarios del motor.
+
+<!-- pbtactical-docs-v1 -->
+## Documentación del proyecto
+
+- [Cómo contribuir](CONTRIBUTING.md)
+- [Inventario y licencias de recursos](ASSET_LICENSES.md)
+- [Avisos de terceros](THIRD_PARTY_NOTICES.md)
+- [Identidad y marcas](TRADEMARKS.md)
+- [Historial de cambios](CHANGELOG.md)
