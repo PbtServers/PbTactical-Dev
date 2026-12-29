@@ -1,0 +1,21 @@
+name: Pruebas de PbTactical
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Godot 4.5.1 y comprobar SHA-512
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 'https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip' -o godot.zip
+          echo '5bccbed65a94b82c7c319fdb15719ee8113a6e503976cc54e16f1c61fe95f3d74e5e40b8449b5bb89ff7f424574c20af01a4f5ef08b389e4dc338b245185b0b9  godot.zip' | sha512sum -c -
+          unzip -q godot.zip
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.5.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Simulación y dos clientes LAN
+        run: bash tests/test.sh

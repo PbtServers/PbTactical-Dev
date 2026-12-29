@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=PbTactical
+Comment=Dique 07 · FPS táctico en LAN
+Exec=AppRun
+Icon=pbtactical
+Terminal=false
+Categories=Game;ActionGame;
+Actions=Portable;Practice;
+
+[Desktop Action Portable]
+Name=Modo portátil
+Exec=AppRun --portatil
+
+[Desktop Action Practice]
+Name=Entrenar
+Exec=AppRun --entrenar

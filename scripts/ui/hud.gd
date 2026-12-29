@@ -56,7 +56,7 @@ func setup(g):
 	rect(menu,0,0,474,648,INK)
 	rect(menu,62,61,44,5,MINT)
 	label(menu,62,78,380,70,"PbTactical",56)
-	label(menu,64,154,370,23,"DIQUE 07    /    ALPHA   0.1.0-dev",15,MINT)
+	label(menu,64,154,370,23,"DIQUE 07    /    COMBAT   0.2.0-dev",15,MINT)
 	button("Entrenar     /     90 segundos",214,"practice")
 	button("Crear partida LAN",275,"host")
 	label(menu,62,349,350,24,"DIRECCIÓN DEL ANFITRIÓN",13,MINT)
@@ -67,6 +67,7 @@ func setup(g):
 	button("Unirse a partida",433,"client")
 	notice = label(menu,62,488,380,34,"",15,Color("ffb578"))
 	label(menu,62,533,400,70,"WASD   Mover     ·     Mayús   Caminar\nEspacio   Saltar     ·     R   Recargar\nF3   30 / 60 FPS     ·     F11   Pantalla completa",14)
+	setup_options()
 	add_child(overlay)
 	damage = rect(overlay,0,0,1152,648,Color.TRANSPARENT)
 	rect(overlay,28,558,242,62,INK)
@@ -87,21 +88,77 @@ func setup(g):
 	center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_theme_constant_override("outline_size",8)
 
+var resolution = Button.new()
+var frames = Button.new()
+var sense
+const TEAMS = ["Marea","Óxido"]
+
+func setup_options():
+	rect(menu,755,362,363,252,INK)
+	label(menu,776,375,300,30,"AJUSTES   /   VÍDEO Y RATÓN",15,MINT)
+	for b in [resolution,frames]:
+		menu.add_child(b)
+		b.size = Vector2(151,38)
+		b.focus_mode = Control.FOCUS_NONE
+	resolution.position = Vector2(776,418)
+	frames.position = Vector2(945,418)
+	resolution.pressed.connect(func():
+		game.low = not game.low
+		game.save_settings()
+		update_options())
+	frames.pressed.connect(func():
+		Engine.max_fps = 30 if Engine.max_fps==60 else 60
+		game.save_settings()
+		update_options())
+	sense = label(menu,776,470,320,26,"",16)
+	var slider = HSlider.new()
+	slider.min_value = 0.25
+	slider.max_value = 3.0
+	slider.step = 0.05
+	slider.value = game.sensitivity
+	slider.position = Vector2(776,503)
+	slider.size = Vector2(318,28)
+	menu.add_child(slider)
+	slider.value_changed.connect(func(value):
+		game.sensitivity = value
+		game.save_settings()
+		update_options())
+	label(menu,776,544,320,52,"1   Fusil      2   Pistola      3   Bastón\nTab   Marcador     ·     Esc   Salir",15,MINT)
+	update_options()
+
+func update_options():
+	resolution.text = "960 × 540" if game.low else "1152 × 648"
+	frames.text = "%d FPS" % Engine.max_fps
+	sense.text = "Sensibilidad     × %.2f" % game.sensitivity
+
 func refresh(s):
+	var r = game.rounds
+	var solo = game.mode=="practice"
+	var spec = game.Arsenal.ITEMS[s.weapon]
 	damage.color = Color(0.8,0.12,0.08,game.pain)
 	stats.text = "%03d PV   /   %02d bajas" % [s.hp,s.kills]
-	ammo.text = "Recargando…" if s.reload>0 else "AR-07    /    %02d  ·  30" % s.ammo
-	var info = "%02d s" % ceili(game.clock) if game.mode=="practice" else "LAN   ·   %d jugadores" % game.state.size()
-	header.text = "DIQUE 07     /     %s     /     %d FPS" % [info,Engine.get_frames_per_second()]
+	ammo.text = spec.name
+	if s.reload>0: ammo.text = "Recargando…"
+	elif spec.cap>0: ammo.text += "   /   %02d  ·  %d" % [s.ammo,spec.cap]
+	var info = "DIQUE 07" if solo else "%s    ·    R%d    ·    %d — %d" % [TEAMS[s.team],r.number,r.scores[0],r.scores[1]]
+	header.text = "%s    /    %02d s    /    %d FPS" % [info,ceili(game.clock),Engine.get_frames_per_second()]
 	cross.modulate = Color("ff632b") if game.hit>0 else Color.WHITE
 	center.text = ""
 	if game.paused: center.text = "ESC   Volver      /      M   Menú"
-	elif game.clock<=0: center.text = "%d bajas    ·    %d impactos\nRécord local    %d\nEnter para repetir" % [s.kills,s.hits,game.record]
-	elif s.hp<=0: center.text = "Reaparición en %.1f s" % maxf(s.dead,0)
+	elif solo and game.clock<=0: center.text = "%d bajas    ·    %d impactos\nRécord local    %d\nEnter para repetir" % [s.kills,s.hits,game.record]
 	elif Input.is_key_pressed(KEY_TAB):
-		center.text = "BAJAS"
+		center.text = "MAREA   %d    /    %d   ÓXIDO" % r.scores if not solo else "ENTRENAMIENTO"
 		var rank = game.state.keys()
 		rank.sort_custom(func(a,b): return game.state[a].kills>game.state[b].kills)
 		for id in rank:
-			if id>0: center.text += "\n%s     %d" % ["Tú" if id==game.me else str(id),game.state[id].kills]
+			var p = game.state[id]
+			if id>0: center.text += "\n%s  ·  %s  ·  %d bajas" % [TEAMS[p.team],"Tú" if id==game.me else str(id),p.kills]
+	elif not solo:
+		match r.phase:
+			"espera": center.text = "Esperando al equipo rival…"
+			"inicio": center.text = "%s   /   Ronda %d en %d" % [TEAMS[s.team],r.number,ceili(game.clock)]
+			"fin","victoria":
+				center.text = "Empate" if r.winner<0 else "%s gana la %s" % [TEAMS[r.winner],"partida" if r.phase=="victoria" else "ronda"]
+			"juego":
+				if s.hp<=0: center.text = "Entras en la próxima ronda"
 	cross.visible = center.text==""

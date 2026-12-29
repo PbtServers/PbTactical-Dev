@@ -1,6 +1,12 @@
 # Historial de cambios
 
-## Sin publicar
+## 0.2.0-dev · Combat Update
+
+- Equipos Marea y Óxido, rondas de 90 segundos y victoria a cinco.
+- AR-07, P-12 y bastón, dispersión, animaciones y aceleración.
+- Menú de ajustes, distribución AppImage Linux y modo portátil.
+- Simulación separada, pruebas de red y flujo de GitHub Actions.
+- Se requiere la misma versión en cliente y servidor.
 
 - Se documentan las aportaciones, la procedencia de recursos y los avisos de terceros.
 - Se excluyen cachés locales y paquetes de distribución del seguimiento habitual de Git.

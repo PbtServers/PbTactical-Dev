@@ -1,13 +1,14 @@
 # Inventario de recursos
 
-## Versión 0.1.0-dev
+## Versión 0.2.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
-| Geometría y materiales de Dique 07, personajes y fusil AR-07 | Generados por el proyecto en yard.gd | MIT del proyecto |
-| Interfaz y marcador | Código de hud.gd | MIT del proyecto |
+| Geometría y materiales de Dique 07, personajes, AR-07, P-12 y bastón | Generados por el proyecto en scripts/world/yard.gd | MIT del proyecto |
+| Interfaz y marcador | Código de scripts/ui/hud.gd | MIT del proyecto |
 | Sonido de disparo | Síntesis en game.gd, función shot_sound | MIT del proyecto |
 | Controles y tipografía predeterminada del motor | Godot y componentes incluidos | Consultar los [avisos de terceros](THIRD_PARTY_NOTICES.md) |
+| Icono geométrico del lanzador Linux | packaging/linux/pbtactical.svg | MIT del proyecto |
 
 ## Nuevas incorporaciones externas
 

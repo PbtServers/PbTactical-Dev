@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+engine="$root/usr/bin/godot"
+game="$root/usr/game"
+if [ "${1:-}" = --local ]; then
+  shift
+  test -f ./project.godot || { echo "Ejecuta desde la raíz de PbTactical" >&2; exit 1; }
+  game=.
+fi
+case "${1:-}" in
+ --servidor) exec "$engine" --path "$game" --headless -- --server ;;
+ --licencias) cat "$game/LICENSE" "$root"/usr/licenses/*.txt; exit 0 ;;
+ --ayuda|--help|-h) echo 'PbTactical 0.2.0-dev · Dique 07
+Sin argumentos: menú a 1152 × 648 y hasta 60 FPS.
+--portatil     960 × 540 y hasta 30 FPS
+--entrenar     Entrenamiento directo
+--servidor     Servidor LAN sin gráficos, UDP 27807
+--licencias    Avisos del proyecto, motor y AppImage
+--prueba       Prueba sin gráficos
+--local        Usar el proyecto de la carpeta actual (antes de otras opciones)
+--tests        Comprobar simulación y LAN con Bash y el puerto 27807 libre'; exit 0 ;;
+ --tests) cd "$game"; GODOT="$engine" exec bash ./tests/test.sh ;;
+ --prueba) exec "$engine" --path "$game" --headless --quit-after 65 -- --practice ;;
+ --portatil) set -- -- --portatil ;;
+ --entrenar) set -- -- --practice ;;
+esac
+exec "$engine" --path "$game" --rendering-method gl_compatibility "$@"

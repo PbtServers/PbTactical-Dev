@@ -1,0 +1,57 @@
+extends SceneTree
+var failures = 0
+func verify(ok, msg):
+	if not ok:
+		printerr("FALLO: ",msg)
+		failures += 1
+
+func _initialize():
+	call_deferred("run")
+
+func run():
+	var g = load("res://main.tscn").instantiate()
+	root.add_child(g)
+	g.start("practice")
+	await physics_frame
+	await physics_frame
+	var p = g.state[1]
+	verify(g.state.size()==5,"entrenamiento")
+	g.commands[1] = [Vector2.ZERO,Vector2.ZERO,33,g.elapsed]
+	g.step(1,0.016)
+	verify(p.weapon==1,"pistola")
+	g.step(1,0.3)
+	verify(p.ammo==11,"disparo")
+	g.commands[1][2]=34
+	g.step(1,0.01)
+	verify(p.reload>0,"recarga")
+	g.commands[1][2]=64
+	g.step(1,0.01)
+	verify(p.reload==0 and p.weapon==2,"cancelación")
+	g.commands[1][2]=32
+	g.step(1,0.01)
+	verify(p.ammo==11,"cargador independiente")
+	g.leave()
+	g.mode = "host"
+	for id in range(1,11): g.spawn(id)
+	var r = g.rounds
+	verify(r.counts(g.state)==[5,5],"capacidad")
+	r.tick(g,0.1)
+	verify(r.phase=="inicio","cuenta atrás")
+	r.tick(g,3.1)
+	verify(r.phase=="juego","inicio")
+	r.tick(g,90.1)
+	verify(r.phase=="fin" and r.scores==[0,0],"empate")
+	for i in 5:
+		r.tick(g,3.1)
+		r.tick(g,3.1)
+		for player in g.state.values():
+			if player.team==1: player.hp=0
+		r.tick(g,0.1)
+		verify(r.scores[0]==i+1,"puntuación")
+	verify(r.phase=="victoria","victoria")
+	r.tick(g,6.1)
+	verify(r.scores==[0,0] and r.number==1,"reinicio")
+	g.leave()
+	await process_frame
+	print("CHECKS ",failures)
+	quit(int(failures>0))

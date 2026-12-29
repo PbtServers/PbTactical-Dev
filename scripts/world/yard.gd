@@ -70,9 +70,10 @@ func _ready():
 		sign.rotation.y = PI if i==1 else 0
 		add_child(sign)
 
-func fighter(id):
+func fighter(id,team):
 	var actor = CharacterBody3D.new()
 	add_child(actor)
+	actor.floor_snap_length = 0.18
 	actor.set_meta("player",id)
 	var shape = CollisionShape3D.new()
 	shape.shape = CapsuleShape3D.new()
@@ -80,7 +81,7 @@ func fighter(id):
 	shape.shape.height = 1.84
 	shape.position.y = 0.92
 	actor.add_child(shape)
-	box(actor,Vector3(0,1.12,0),Vector3(0.66,0.8,0.48),"e85427")
+	box(actor,Vector3(0,1.12,0),Vector3(0.66,0.8,0.48),"e85427" if team else "04acb4")
 	box(actor,Vector3(0,1.66,0),Vector3(0.44,0.36,0.43),"273744")
 	box(actor,Vector3(0,1.68,-0.22),Vector3(0.37,0.11,0.04),"ffb731")
 	for i in [-1,1]:
@@ -98,3 +99,17 @@ func rifle(camera):
 	box(gun,Vector3(0,0.11,-0.45),Vector3(0.014,0.06,0.02),"ff8232")
 	box(gun,Vector3(0,0,0.145),Vector3(0.123,0.143,0.032),"f98a41")
 	return gun
+
+func secondary(camera,baton):
+	var model = Node3D.new()
+	camera.add_child(model)
+	if baton:
+		box(model,Vector3(0,0.1,0),Vector3(0.065,0.61,0.065),"26394a")
+		box(model,Vector3(0,0.38,0),Vector3(0.07,0.04,0.07),"ffb340")
+		box(model,Vector3(0,-0.02,0),Vector3(0.12,0.04,0.12),"0f1d2b")
+	else:
+		box(model,Vector3(0,0,0.06),Vector3(0.085,0.105,0.34),"253441")
+		box(model,Vector3(0,0.05,0.06),Vector3(0.094,0.045,0.35),"637888")
+		box(model,Vector3(0,-0.1,0.16),Vector3(0.085,0.18,0.12),"172536")
+		box(model,Vector3(0,0.085,-0.08),Vector3(0.012,0.028,0.025),"70f5d2")
+	return model

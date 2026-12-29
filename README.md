@@ -1,65 +1,65 @@
 # PbTactical
 
-**0.1.0-dev · Dique 07 · Godot 4.5.1 · MIT**
+**0.2.0-dev · Combat Update · Dique 07 · Godot 4.5.1 · MIT**
 
-FPS táctico de PbtServers en desarrollo. En esta primera versión puedes practicar durante 90 segundos contra cuatro blancos móviles o enfrentarte a otros jugadores en una red local. El mapa, las figuras, el fusil y el sonido de disparo se generan por código.
+FPS táctico de PbtServers con entrenamiento individual y partidas por equipos en red local. El mapa, las armas y los personajes se construyen por código. El motor usa el renderizador de compatibilidad OpenGL.
 
-## Jugar en Windows
+## Linux x86-64
 
-Si tienes el paquete portátil para Windows x64, extrae el ZIP completo y abre **JUGAR.bat**. Para empezar a 960 × 540 y 30 FPS, abre **PORTATIL.bat**. No hace falta abrir el editor. El paquete portátil incluye el motor y sus avisos de licencia en la carpeta `motor`.
+Desde la raíz del repositorio actualizado, ejecuta:
 
-Si has descargado el código desde GitHub, instala [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/), importa `project.godot` y pulsa **F5**. También puedes iniciar el juego directamente desde la raíz del proyecto con `godot --path .` si tienes el ejecutable en el PATH.
-
-Esta versión usa GDScript y el renderizador de compatibilidad OpenGL. El diseño inicial contemplaba C# y .NET. El prototipo actual funciona sin ese SDK. La resolución inicial es 1152 × 648 y el límite es de 60 FPS. Las opciones de bajo consumo están pensadas para portátiles de 8 GB, sin una medición de rendimiento en ese hardware.
-
-## Entrenamiento
-
-Selecciona **Entrenar**. Los blancos se mueven y reaparecen, sin devolver el fuego. El AR-07 tiene 30 balas por cargador y recargas ilimitadas de 1,65 segundos. Un impacto en la cabeza o tres en el cuerpo eliminan al blanco. El juego guarda tu mejor número de bajas en `user://practice.cfg`. Pulsa **Enter** al terminar para repetir.
-
-## Partida privada en LAN
-
-1. Un jugador elige **Crear partida LAN**. En Windows puede consultar su IPv4 local con `ipconfig`.
-2. Los demás escriben esa dirección en el menú y pulsan **Unirse a partida**. Para probar en el mismo ordenador usa `127.0.0.1`.
-3. Si Windows pide acceso para el juego, limítalo a la red privada de confianza. La conexión utiliza ENet sobre UDP en el puerto 27807.
-
-La partida es un todos contra todos continuo con reaparición tras 1,6 segundos. El anfitrión puede jugar y admite hasta nueve invitados. Si sale, se cierra la partida. El servidor calcula movimiento, disparos, munición, daño y puntuaciones. No hay contraseñas ni autenticación. Usa esta versión solo en una LAN de confianza.
-
-### Servidor dedicado
-
-En el paquete Windows, abre **SERVIDOR.bat** y deja la consola abierta. Con el código fuente y Godot en el PATH, ejecuta desde la carpeta del proyecto en Windows o Linux:
-
-```sh
-godot --headless --path . -- --server
+```bash
+bash ./jugar.sh --portatil
 ```
 
-El servidor dedicado admite hasta diez clientes. No inicies a la vez otra partida como anfitrión en el mismo puerto. En los clientes elige **Unirse a partida**. Para cerrar el servidor usa Ctrl+C.
+El lanzador usa el motor del AppImage situado en `./build/combat/` para abrir los archivos locales. Sin el paquete, busca Godot estándar en el PATH. Puedes indicar otro ejecutable mediante `GODOT=godot4 bash ./jugar.sh`. El modo portátil arranca a 960 × 540 con límite de 30 FPS. En el menú puedes cambiar la resolución en ventana, la sensibilidad y el límite de FPS.
+
+Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo directamente. Si falla el montaje FUSE, antepón `APPIMAGE_EXTRACT_AND_RUN=1` al comando. El paquete es para Linux x86-64 con glibc. No incluye los controladores gráficos del sistema.
+
+| Opción del lanzador | Función |
+| --- | --- |
+| Sin opciones | Menú con los ajustes guardados |
+| `--portatil` | Perfil de bajo consumo |
+| `--entrenar` | Entrenamiento de 90 segundos, cuatro blancos y récord local |
+| `--servidor` | Servidor dedicado sin interfaz gráfica |
+| `--prueba` | Arranque breve sin gráficos |
+| `--tests` | Simulación y dos clientes locales con UDP 27807 libre |
+
+## Windows y desarrollo
+
+Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.2.0-dev.
+
+## Red local
+
+1. Una persona elige **Crear partida LAN** o inicia un servidor dedicado con `godot --headless --path . -- --server`. En Linux puede consultar la IPv4 de su red con `hostname -I`.
+2. Los demás introducen esa dirección y pulsan **Unirse a partida**. Para probar en el mismo ordenador usa `127.0.0.1`. Usa solo una LAN de confianza. ENet utiliza UDP 27807 y no hay autenticación.
+3. Los equipos Marea (turquesa) y Óxido (naranja) se asignan por número de jugadores. Hay hasta cinco plazas por equipo y se necesita un jugador de cada lado para empezar.
+4. Cada ronda empieza tras tres segundos. Gana quien elimine al rival o conserve más jugadores al terminar 90 segundos. El empate no da puntos. No hay daño aliado. Tras morir o entrar tarde se espera a la próxima ronda.
+5. Gana el primer equipo en lograr cinco puntos. Si un equipo se queda vacío la partida se reinicia. Si el anfitrión sale, se desconectan sus clientes.
 
 ## Controles
 
 | Acción | Tecla |
 | --- | --- |
-| Moverse y mirar | WASD y ratón |
-| Caminar despacio / saltar | Mayús / Espacio |
-| Disparar / apuntar | Botón izquierdo / derecho |
-| Recargar | R |
-| Mostrar marcador | Mantener Tab |
-| Cambiar límite de 30 a 60 FPS o viceversa | F3 |
-| Pantalla completa | F11 |
-| Liberar el ratón o volver a jugar | Esc |
-| Volver al menú | Esc y luego M |
-| Salir desde el menú principal | Esc |
+| Moverse, mirar, caminar despacio y saltar | WASD, ratón, Mayús y Espacio |
+| AR-07, P-12 y bastón | 1, 2 y 3 |
+| Atacar, apuntar y recargar | Botones izquierdo y derecho, R |
+| Marcador | Mantener Tab |
+| Límite 30/60 FPS y pantalla completa | F3 y F11 |
+| Liberar el ratón, volver al menú | Esc y luego M |
+| Repetir entrenamiento terminado | Enter |
 
-El reloj y las partidas en red siguen en marcha al liberar el ratón.
+El AR-07 tiene 30 balas y la P-12 tiene 12. Cada arma conserva su cargador. Cambiar durante una recarga la cancela. El bastón alcanza 2,1 metros. Caminar despacio y apuntar reducen la dispersión. Esc no detiene la partida.
 
-## Desarrollo
+## Estructura y pruebas
 
-- `main.tscn` inicia la partida. `game.gd` gestiona la simulación, el combate y la red.
-- `yard.gd` construye Dique 07, las colisiones y los modelos.
-- `hud.gd` contiene el menú, el marcador y la interfaz de juego.
+- `game.gd` coordina la sesión, la cámara, la entrada y el sonido.
+- `scripts/network/` gestiona las rondas, el movimiento, las colisiones y el daño.
+- `scripts/combat/arsenal.gd` define las armas y la dispersión.
+- `scripts/world/yard.gd` y `scripts/ui/hud.gd` construyen el mapa y la interfaz.
+- `tests/test.sh` ejecuta las comprobaciones sin gráficos. Se incluye un flujo de GitHub Actions para Linux.
 
-Probado con Godot 4.5.1 en Linux sin interfaz gráfica, en entrenamiento y con dos clientes locales conectados al servidor dedicado. Quedan por validar la ejecución gráfica en Windows, el rendimiento del portátil y las partidas entre equipos físicos.
-
-**Próximos objetivos** — Equipos y rondas 5 contra 5, economía, objetivos de colocación y desactivación, espectadores y despliegue en Docker y Pterodactyl. Estas funciones siguen pendientes.
+Quedan pendientes la medición de rendimiento en portátiles físicos, la economía, los objetivos de ronda y el despliegue en contenedores.
 
 ## Licencia
 
