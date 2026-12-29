@@ -1,6 +1,6 @@
 # Inventario de recursos
 
-## Versión 0.3.0-dev
+## Versión 0.4.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
@@ -16,3 +16,16 @@ Añade una fila por archivo o conjunto con idéntica procedencia. Conserva una c
 
 | Ruta | Autor y fuente | Versión o fecha | Licencia y enlace | Cambios | Atribución en la distribución |
 | --- | --- | --- | --- | --- | --- |
+
+## Recursos de Motion Update
+
+El generador [tools/models.py](tools/models.py) parte de una escena vacía en Blender 4.3.2. Construye geometría, materiales y patrones de tejido a partir de primitivas, funciones matemáticas y una semilla fija. No carga bibliotecas de modelos ni imágenes descargadas. Las imágenes de los cuatro modelos están integradas en los GLB.
+
+| Archivo | Contenido generado para el proyecto | Distribución prevista |
+| --- | --- | --- |
+| art/operator.glb | Uniforme, máscara, casco, equipo, armas exteriores y extremidades | MIT del proyecto |
+| art/ar07.glb | Fusil, guantes y cargador | MIT del proyecto |
+| art/p12.glb | Pistola, corredera, cargador y guantes | MIT del proyecto |
+| art/baton.glb | Bastón y mano | MIT del proyecto |
+
+La lista [assets.sha256](assets.sha256) fija las versiones revisadas de los modelos, icono, generador y código de efectos. Para incorporar recursos de terceros hay que identificar autor, URL, versión y condiciones de modificación, uso comercial, atribución y redistribución antes de añadirlos. Si faltan permisos, no se incorporan.

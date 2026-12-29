@@ -153,6 +153,20 @@ func leave(message=""):
 	ui.notice.text = message
 
 func _input(e):
+	if viewing:
+		if e.is_action_pressed("ui_cancel"): inspection(false)
+		elif e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			turn -= e.relative.x*.012
+		elif e is InputEventMouseButton and e.pressed:
+			if e.button_index == MOUSE_BUTTON_WHEEL_UP: camera.fov = maxf(31,camera.fov-4)
+			if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: camera.fov = minf(70,camera.fov+4)
+		elif e is InputEventKey and e.pressed:
+			if e.keycode in [KEY_1,KEY_2,KEY_3]: display_state.weapon = e.keycode-KEY_1
+			if e.keycode==KEY_R and display_state.weapon!=2: display_state.reload = 1.15
+		return
+	if mode=="" and e is InputEventKey and e.pressed and e.keycode==KEY_F4:
+		inspection(true)
+		return
 	if mode=="server": return
 	if e.is_action_pressed("ui_cancel"):
 		if mode == "": get_tree().quit()
@@ -234,6 +248,12 @@ func _process(dt):
 	gun.visible = false
 	flash.hide()
 	flame.hide()
+	if viewing:
+		display_actor.rotation.y = turn
+		display_state.reload = maxf(0,display_state.reload-dt)
+		yard.animate(display_actor,display_state,dt)
+		ui.overlay.hide()
+		return
 	if not state.has(me) or mode=="server":
 		ui.overlay.hide()
 		return
@@ -266,7 +286,7 @@ func _process(dt):
 	pain = maxf(0,pain-dt)
 	camera.position = actors[me].position+EYE
 	camera.rotation = Vector3(aim.y,aim.x,0)
-	var ads = s.weapon!=2 and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var ads = s.reload<=0 and s.weapon!=2 and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 	camera.fov = move_toward(camera.fov,55 if ads else 76,dt*165)
 	gun.visible = s.hp>0
 	zoom = move_toward(zoom,1.0 if ads else 0.0,dt*6.8)
@@ -283,9 +303,16 @@ func _process(dt):
 	if s.weapon==2:
 		gun.rotation = Vector3(.14-kick*1.38,0,-.23+kick*.92)
 		gun.position.x -= kick*.26
-	if s.weapon==0:
-		var mag = gun.get_node_or_null("Magazine")
-		if mag: mag.position.y = -0.29*pow(drop,4)
+	if s.weapon!=2:
+		var mag = gun.get_node("Magazine")
+		var support = gun.get_node("Support")
+		var reach = smoothstep(.02,.24,1-reload_phase)*smoothstep(.0,.24,reload_phase)
+		var dip = pow(drop,5)
+		mag.position = Vector3(-.052*dip,-.255*dip,.038*dip)
+		var grip = Vector3(.012,-.072,.125) if s.weapon==0 else Vector3(.024,-.032,.04)
+		support.position = grip*reach+mag.position
+		support.rotation.z = -.16*reach
+		if s.weapon==1: gun.get_node("Slide").position.z = .048*pow(kick,2)
 	if flash_time>0 and s.weapon!=2 and gun.visible:
 		flash_time -= dt
 		flame.position = gun.transform*Vector3(0,0,-.704 if s.weapon==0 else -.229)
@@ -294,6 +321,28 @@ func _process(dt):
 		flash.position = flame.position+Vector3.UP*.1
 		flash.visible = not low
 	ui.refresh(s)
+
+var viewing = false
+var display_actor
+var display_state = {"angle":Vector2.ZERO,"reload":0.0,"life":1,"shots":0,"weapon":0}
+var turn = 0.55
+
+func inspection(enable):
+	viewing = enable
+	ui.menu.visible = not enable
+	ui.studio.visible = enable
+	if enable:
+		display_actor = yard.fighter(-99,0)
+		display_actor.collision_layer = 0
+		display_actor.position = Vector3(0,0,18)
+		camera.position = Vector3(0,1.42,16.08)
+		camera.look_at(Vector3(0,1.02,18))
+		camera.fov = 59
+	else:
+		display_actor.queue_free()
+		camera.position = Vector3(-12,6,17)
+		camera.look_at(Vector3.ZERO)
+		camera.fov = 76
 
 var flash = null
 var flame

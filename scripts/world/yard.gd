@@ -89,6 +89,10 @@ func fighter(id,team):
 		var model = acquire("operator")
 		actor.add_child(model)
 		actor.set_meta("rig",model)
+		var skeleton = preload("res://scripts/world/operator.gd").new()
+		model.add_child(skeleton)
+		skeleton.setup(model)
+		actor.set_meta("skeleton",skeleton)
 		for mesh in model.find_children("*","MeshInstance3D",true,false):
 			for i in mesh.mesh.get_surface_count():
 				var mat = mesh.mesh.surface_get_material(i)
@@ -128,25 +132,7 @@ func equip(camera,key):
 	return model
 
 func animate(actor,s,dt):
-	if not actor.has_meta("rig"): return
-	var model = actor.get_meta("rig")
-	var delta_pos = actor.position-actor.get_meta("prev",actor.position)
-	actor.set_meta("prev",actor.position)
-	var dist = Vector2(delta_pos.x,delta_pos.z).length()
-	var phase = actor.get_meta("step",0.0)+dist*4.6
-	actor.set_meta("step",phase)
-	var amount = lerpf(actor.get_meta("motion",0.0),minf(dist/maxf(dt,0.001)/4,1),minf(dt*12,1))
-	actor.set_meta("motion",amount)
-	for leg in [-1,1]:
-		var mesh = model.get_node_or_null("Left" if leg<0 else "Right")
-		if not mesh: continue
-		mesh.rotation.x = sin(phase)*amount*leg*0.41
-		mesh.position = Vector3.UP*0.91-mesh.basis*Vector3.UP*0.91
-	var torso = model.get_node_or_null("Body")
-	if torso:
-		torso.rotation.x = clampf(-s.angle.y,-0.36,0.36)
-		torso.position = Vector3.UP*1.12-torso.basis*Vector3.UP*1.12
-		torso.position.y += abs(sin(phase))*amount*0.027
+	if actor.has_meta("skeleton"): actor.get_meta("skeleton").animate_pose(actor,s,dt)
 
 func decorate(env):
 	if dedicated: return
@@ -201,13 +187,23 @@ func quality(low):
 				img.set_pixel(x,y,Color(v,v,v))
 		img.generate_mipmaps()
 		var tex = ImageTexture.create_from_image(img)
+		var detail = noise.get_seamless_image(256,256)
+		detail.bump_map_to_normal_map(1.7)
+		detail.generate_mipmaps()
+		var relief = ImageTexture.create_from_image(detail)
 		for key in ["56636c","c2beb0","839198","a8a398","286673","ab5133"]:
 			var mat = materials[key]
 			mat.albedo_texture = tex
+			mat.normal_texture = relief
+			mat.normal_scale = .23 if key in ["286673","ab5133"] else .62
+			mat.roughness_texture = tex
+			mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 			mat.uv1_triplanar = true
 			mat.uv1_world_triplanar = true
 			mat.uv1_scale = Vector3.ONE*0.25
 			mat.metallic = 0.26 if key in ["286673","ab5133"] else 0.02
+	for mat in materials.values():
+		if mat.normal_texture: mat.normal_enabled = not low
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
 
 func impact(point,normal):

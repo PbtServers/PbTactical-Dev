@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+bash ./tests/assets.sh
 engine=${GODOT:-godot}
 logs=$(mktemp -d)
 pids=()

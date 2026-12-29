@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ -f ./project.godot ]] || { echo "Ejecuta desde la raíz del proyecto"; exit 1; }
-image=./build/visual/PbTactical-0.3.0-dev-x86_64.AppImage
+image=./build/motion/PbTactical-0.4.0-dev-x86_64.AppImage
 if [[ -f $image && -z ${GODOT:-} ]]; then
   if [[ ! -r /dev/fuse || ! -w /dev/fuse ]]; then export APPIMAGE_EXTRACT_AND_RUN=1; fi
   exec "$image" --local "$@"
 fi
 engine=${GODOT:-godot}
 if ! command -v "$engine" >/dev/null; then
-  echo 'Falta el AppImage en build/visual o Godot 4.5.1. Puedes indicar su ruta con GODOT.' >&2
+  echo 'Falta el AppImage en build/motion o Godot 4.5.1. Puedes indicar su ruta con GODOT.' >&2
   exit 1
 fi
 case "${1:-}" in

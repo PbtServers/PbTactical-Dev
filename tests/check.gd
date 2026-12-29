@@ -11,6 +11,19 @@ func _initialize():
 func run():
 	var g = load("res://main.tscn").instantiate()
 	root.add_child(g)
+	g.inspection(true)
+	g._process(.016)
+	var actor = g.display_actor
+	var rig = actor.get_meta("skeleton")
+	verify(rig.get_bone_count()==12,"esqueleto")
+	for i in 3:
+		g.display_state.weapon = i
+		g._process(.016)
+		for j in 3: verify(rig.items[j].visible==(i==j),"arma visible")
+	actor.position.x += .2
+	g._process(.05)
+	verify(rig.get_bone_pose_rotation(2)!=Quaternion.IDENTITY,"movimiento")
+	g.inspection(false)
 	g.start("practice")
 	await physics_frame
 	await physics_frame

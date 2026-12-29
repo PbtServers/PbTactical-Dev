@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.4.0-dev · Motion Update
+
+- Esqueleto de 12 huesos con movimiento de hombros, rodillas y botas.
+- Arma visible en tercera persona, mano de apoyo móvil y corredera de la P-12.
+- Uniforme con patrones generados, casco, radio, máscara y equipo de espalda.
+- Inspección con F4, relieve de superficies y verificación del inventario de arte.
+
 
 ## 0.3.0-dev · Visual Update
 
