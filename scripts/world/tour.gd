@@ -1,8 +1,8 @@
 extends Node
 
 const SECONDS = 7.0
-const COUNT = 10
-var index = 8
+const COUNT = 12
+var index = 10
 var time = 0.0
 var frozen = false
 var slow = false
@@ -133,5 +133,12 @@ func show_frame(dt):
 			guns[0].position = Vector3(-.093,.025+.124*sin(PI*cycle),-.592)
 			guns[0].rotation = Vector3(.06,-1.47+.48*t,.19*sin(PI*t))
 			handling.pose(guns[0],0,cycle)
+		10:
+			frame_camera(Vector3(3.2-6.4*t,1.12+.55*t,16.3),Vector3(-1,5.9,-17),62)
+		11:
+			cast[0].position = Vector3(-11.74,0,6.79)
+			cast[0].rotation.y = PI-.46
+			var a = lerpf(-.91,.37,t)
+			frame_camera(cast[0].position+Vector3(sin(a)*1.59,1.52,cos(a)*1.59),cast[0].position+Vector3(0,1.41,0),37)
 	for actor in cast:
 		if actor.visible: yard.animate(actor,status,dt)

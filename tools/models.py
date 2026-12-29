@@ -55,6 +55,25 @@ def patina():
  tex=nodes.nodes.new('ShaderNodeTexImage');tex.image=im
  nodes.links.new(tex.outputs['Color'],nodes.nodes.get('Principled BSDF').inputs['Base Color'])
 patina()
+# Scratches expose a smoother metal beneath the matte finish.
+def brushed():
+ n=512
+ y,x=np.mgrid[0:n,0:n]
+ grain=rng.normal(0,.026,(n,n))+rng.normal(0,.038,(n,1))
+ d=np.clip(.415+grain+.055*np.cos(x*.033+y*.056),.21,.64)
+ for j in range(96):
+  u,v=rng.integers(0,n,2)
+  i=np.arange(rng.integers(6,64))
+  d[(v+i//8)%n,(u+i)%n]=.21
+ data=np.ones((n,n,4),dtype='float32')
+ data[:,:,:3]=d[:,:,None]
+ im=b.data.images.new('Brushed',width=n,height=n,alpha=False)
+ im.colorspace_settings.name='Non-Color'
+ im.pixels.foreach_set(data.ravel());im.pack()
+ nodes=materials['gun'].node_tree
+ tex=nodes.nodes.new('ShaderNodeTexImage');tex.image=im
+ nodes.links.new(tex.outputs['Color'],nodes.nodes.get('Principled BSDF').inputs['Roughness'])
+brushed()
 def sleeve(start,end,r1,r2):
  a=Vector(start);d=Vector(end)-a;q=d.to_track_quat('Z','Y')
  vs=[];fs=[];n=20;rows=26
@@ -309,8 +328,8 @@ for i in [-1,1]:
   box((i*.18,.179,1.288+j*.009),(.004,.006,.005),'sand',.001)
 box((0,.176,1.017),(.091,.027,.063),'dark',.006)
 box((0,.192,1.017),(.058,.008,.037),'belt',.003)
-oval((0,0,1.175),(.456,.297,.585),'cloth')
-box((0,0,1.22),(.419,.303,.39),'vest',.042)
+oval((0,0,1.175),(.427,.292,.568),'cloth')
+box((0,0,1.22),(.399,.296,.382),'vest',.042)
 oval((0,0,.944),(.373,.278,.257),'cloth')
 box((0,0,1.015),(.392,.303,.066),'rubber',.029)
 box((0,.165,1.014),(.112,.034,.062),'steel')
@@ -343,7 +362,7 @@ for k in range(11):
  box((-.09+k*.018,.192,1.327),(.008,.003,.039 if k%3 else .018),'rubber',.001)
 # Cuello de tela y tirantes.
 for j in range(8):
- o=oval((0,.001,1.398+j*.016),(.345-j*.011,.32-j*.007,.098),'fold' if j%3==0 else 'cloth')
+ o=oval((0,.001,1.398+j*.016),(.31-j*.011,.298-j*.009,.098),'fold' if j%3==0 else 'cloth')
  o.rotation_euler=(.06*m.cos(j),.13*m.sin(j*.9),0)
 for i in [-1,1]:
  for j in range(4):
@@ -405,6 +424,7 @@ box((0,.204,1.712),(.034,.009,.025),'steel')
 for k in [-1,1]:
  for z in [1.681,1.731]:rod((k*.027,.18,z),(k*.027,.196,z),.004,'steel',n=8)
 for i in [-1,1]:
+ part='Head'
  box((i*.048,.143,1.635),(.098,.042,.054),'rubber',.016,(.07,-.1*i,-.37*i))
  box((i*.048,.151,1.636),(.093,.043,.046),'glass',.018,(.07,-.10*i,-.37*i))
  rod((i*.09,.13,1.636),(i*.104,.022,1.634),.009,'dark')
@@ -431,18 +451,18 @@ for i in [-1,1]:
   oval((-.028,.169,1.555),(.048,.025,.023),'rubber')
  side='L' if i<0 else 'R'
  part='Upper'+side
- a=(i*.222,0,1.342);e=(i*.284,.105,1.092);w=(-.112,.386,1.271) if i<0 else (-.024,.16,1.233)
- oval(a,(.17,.18,.176),'cloth')
- sleeve(a,e,.091,.073)
- rod(Vector(a).lerp(Vector(e),.29),Vector(a).lerp(Vector(e),.43),.103,'team')
- box((i*.336,.024,1.242),(.033,.099,.121),'belt',.01,(0,-.215*i,0))
- box((i*.354,.025,1.246),(.011,.069,.069),'cloth',.004,(0,-.215*i,0))
- for j in range(3):box((i*.362,.028,1.262-j*.014),(.009,.049,.006),'stripe' if 'stripe' in materials else 'sand')
+ a=(i*.209,0,1.35);e=(i*.254,.13,1.1);w=(-.112,.386,1.271) if i<0 else (-.024,.16,1.233)
+ oval(a,(.164,.176,.175),'cloth')
+ sleeve(a,e,.084,.069)
+ rod(Vector(a).lerp(Vector(e),.29),Vector(a).lerp(Vector(e),.43),.096,'team')
+ box((i*.306,.048,1.242),(.033,.099,.121),'belt',.01,(0,-.215*i,0))
+ box((i*.324,.049,1.246),(.011,.069,.069),'cloth',.004,(0,-.215*i,0))
+ for j in range(3):box((i*.332,.052,1.262-j*.014),(.009,.049,.006),'stripe' if 'stripe' in materials else 'sand')
  for j in range(5):
-  box((i*.353,.056,1.2+j*.02),(.008,.009,.011),'sand',.002)
+  box((i*.323,.076,1.2+j*.02),(.008,.009,.011),'sand',.002)
  part='Fore'+side
- oval(e,(.154,.15,.149),'fold')
- sleeve(e,w,.075,.054)
+ oval(e,(.143,.143,.144),'fold')
+ sleeve(e,w,.069,.049)
  for f in [.74,.82]:
   pt=Vector(e).lerp(Vector(w),f)
   rod(pt,pt+(Vector(w)-Vector(e))*.06,.068,'belt',.065)
@@ -480,9 +500,16 @@ for i in [-1,1]:
  oval((x*1.25,foot,.511),(.188,.18,.193),'cloth')
  box((x*1.25,foot+.072,.511),(.135,.064,.149),'pad',.03)
  for j in range(3):box((x*1.25,foot+.105,.48+.032*j),(.097,.011,.014),'rubber')
+ for j in [-1,1]:
+  rod((x*1.25-.078,foot,.51+j*.063),(x*1.25+.078,foot,.51+j*.063),.011,'belt')
  part='BootL' if i<0 else 'BootR'
  box((x*1.57,foot-.034,.148),(.146,.166,.177),'rubber',.029)
  box((x*1.57,foot+.016,.076),(.158,.272,.118),'glove',.036)
  box((x*1.57,foot+.016,.022),(.163,.277,.042),'rubber',.015)
  for j in range(4):box((x*1.57,foot+.053,.129+j*.021),(.097,.015,.008),'pad',.002,(0,(-1)**j*.11,0))
+ for j in range(7):
+  box((x*1.57,foot-.094+j*.034,.014),(.165,.018,.02),'rubber',.004)
+ for j in [-1,1]:
+  for k in range(4):
+   rod((x*1.57+j*.046,foot+.059,.125+k*.02),(x*1.57-j*.046,foot+.059,.144+k*.02),.003,'belt',n=8)
 save('operator')

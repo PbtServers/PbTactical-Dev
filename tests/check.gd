@@ -11,10 +11,26 @@ func _initialize():
 func run():
 	var g = load("res://main.tscn").instantiate()
 	root.add_child(g)
+	var default_light = g.yard.environment.tonemap_exposure
+	g.yard.set_exposure(-8)
+	verify(g.yard.ev_steps==-6 and is_equal_approx(g.yard.environment.tonemap_exposure,default_light*.5),"exposición mínima")
+	g.yard.set_exposure(8)
+	verify(g.yard.ev_steps==6 and is_equal_approx(g.yard.environment.tonemap_exposure,default_light*2.0),"exposición máxima")
+	g.yard.set_exposure(0)
+	if OS.get_environment("PBT_CHECK_VIDEO")=="1":
+		g.change_exposure(KEY_F6)
+		verify(g.yard.ev_steps==-1,"bajar exposición")
+		g.change_exposure(KEY_F7)
+		verify(g.yard.ev_steps==0,"subir exposición")
+		g.change_exposure(KEY_F7)
+		g.change_exposure(KEY_F8)
+		verify(g.yard.ev_steps==0,"restaurar exposición")
+	verify(g.yard.environment.sky.sky_material.sky_cover!=null,"nubes")
 	g.inspection(true)
 	g._process(.016)
 	var actor = g.display_actor
 	var rig = actor.get_meta("skeleton")
+	verify(actor.get_meta("rig").get_node("ForeL").get_aabb().end.y<1.46,"equipo facial separado del brazo")
 	verify(rig.get_bone_count()==12,"esqueleto")
 	for i in 3:
 		g.display_state.weapon = i

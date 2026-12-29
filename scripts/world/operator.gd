@@ -33,8 +33,8 @@ func setup(model):
 		var hip = joint(model,"Left" if d<0 else "Right",-1,Vector3(.115*d,.93,0))
 		var knee = joint(model,"Shin"+suffix,hip,Vector3(.144*d,.51,-.088*d))
 		joint(model,"Boot"+suffix,knee,Vector3(.18*d,.15,-.088*d+.035))
-		var shoulder = joint(model,"Upper"+suffix,spine,Vector3(.222*d,1.342,0))
-		joint(model,"Fore"+suffix,shoulder,Vector3(.284*d,1.092,-.105))
+		var shoulder = joint(model,"Upper"+suffix,spine,Vector3(.209*d,1.35,0))
+		joint(model,"Fore"+suffix,shoulder,Vector3(.254*d,1.1,-.13))
 	for key in ["Rifle","Pistol","Baton"]:
 		items.append(model.get_node(key))
 		items.back().visible = key=="Rifle"

@@ -24,6 +24,31 @@ var sensitivity = 1.0
 var low = false
 var settings = ConfigFile.new()
 var draw = 0.0
+var exposure_label
+var exposure_tween
+
+func change_exposure(key):
+	var steps = 0 if key==KEY_F8 else yard.ev_steps+(1 if key==KEY_F7 else -1)
+	yard.set_exposure(steps)
+	settings.set_value("video","exposure_steps",yard.ev_steps)
+	settings.save("user://settings.cfg")
+	if exposure_label==null:
+		var overlay = CanvasLayer.new()
+		overlay.layer = 20
+		add_child(overlay)
+		exposure_label = Label.new()
+		overlay.add_child(exposure_label)
+		exposure_label.position = Vector2(26,24)
+		exposure_label.add_theme_font_size_override("font_size",19)
+		exposure_label.add_theme_constant_override("outline_size",6)
+		exposure_label.add_theme_color_override("font_outline_color",Color("151a20"))
+	exposure_label.text = "Exposición   %+.2f EV" % (yard.ev_steps/6.0)
+	if exposure_tween: exposure_tween.kill()
+	exposure_label.modulate.a = 1.0
+	exposure_tween = create_tween()
+	exposure_tween.tween_interval(1.25)
+	exposure_tween.tween_property(exposure_label,"modulate:a",0.0,.22)
+
 
 func save_settings():
 	settings.set_value("video","low",low)
@@ -48,6 +73,7 @@ func _ready():
 		start("server")
 		return
 	settings.load("user://settings.cfg")
+	yard.set_exposure(int(settings.get_value("video","exposure_steps",0)))
 	low = settings.get_value("video","low",false)
 	Engine.max_fps = settings.get_value("video","fps",60)
 	sensitivity = settings.get_value("video","sense",1.0)
@@ -159,6 +185,9 @@ func leave(message=""):
 	ui.notice.text = message
 
 func _input(e):
+	if mode!="server" and e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_F6,KEY_F7,KEY_F8]:
+		change_exposure(e.keycode)
+		return
 	if tour: return
 	if viewing:
 		if e.is_action_pressed("ui_cancel"): inspection(false)

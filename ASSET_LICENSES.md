@@ -1,6 +1,6 @@
 # Inventario de recursos
 
-## Versión 0.7.0-dev
+## Versión 0.8.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
@@ -42,3 +42,7 @@ Los guantes y el desgaste se generan con tools/models.py. La ampliación, la car
 ## Harbor Update
 
 Las piezas de los talleres, sus colisiones y las texturas de desgaste se generan con tools/dock.py. El archivo scripts/world/halls.json contiene medidas y materiales de colisión. Los dedos separados proceden de tools/models.py y se animan con scripts/world/handling.gd. Estas incorporaciones usan la licencia MIT del proyecto y no añaden recursos externos.
+
+## Horizon Update
+
+La capa de nubes art/clouds.png se calcula con ruido de semilla fija en tools/clouds.py. El arbolado, las fachadas, las antenas y las instalaciones de cubierta se generan en tools/dock.py. Los materiales de metal cepillado y los cambios del operador proceden de tools/models.py. Estas incorporaciones usan la licencia MIT del proyecto. No se han importado fotos, marcas, modelos ni texturas externas.

@@ -4,6 +4,13 @@ var materials = {}
 var dock
 var probe
 var environment
+const BASE_EXPOSURE = .91
+var ev_steps = 0
+
+func set_exposure(steps):
+	ev_steps = clampi(steps,-6,6)
+	environment.tonemap_exposure = BASE_EXPOSURE*pow(2.0,ev_steps/6.0)
+
 var weather = []
 var contacts
 var work_lights = []
@@ -98,7 +105,7 @@ func _ready():
 			var bulb = OmniLight3D.new()
 			bulb.position = Vector3(11*side,2.95,13*side+offset)
 			bulb.light_color = Color("ffe4ba")
-			bulb.light_energy = 2.15
+			bulb.light_energy = 1.85
 			bulb.omni_range = 4.25
 			bulb.distance_fade_enabled = true
 			bulb.distance_fade_begin = 12.0
@@ -193,7 +200,7 @@ func lighting():
 	sun = DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-26,164,0)
-	sun.light_energy = 2.45
+	sun.light_energy = 1.77
 	sun.light_color = Color("ffdfab")
 	sun.light_angular_distance = 1.15
 	sun.directional_shadow_max_distance = 54
@@ -202,24 +209,28 @@ func lighting():
 	sun.shadow_normal_bias = 1.1
 	var sky = ProceduralSkyMaterial.new()
 	sky.sky_top_color = Color("2665a4")
-	sky.sky_horizon_color = Color("ffead3")
-	sky.ground_horizon_color = Color("e6d9cd")
+	sky.sky_horizon_color = Color("cdd5da")
+	var clouds = Image.load_from_file("res://art/clouds.png")
+	if clouds and not clouds.is_empty():
+		clouds.generate_mipmaps()
+		sky.sky_cover = ImageTexture.create_from_image(clouds)
+	sky.ground_horizon_color = Color("beb5ad")
 	sky.ground_bottom_color = Color("525960")
 	sky.sky_curve = .29
-	sky.sun_angle_max = 12.0
+	sky.sun_angle_max = 5.0
 	sky.sun_curve = .075
 	environment.sky = Sky.new()
 	environment.sky.sky_material = sky
 	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = .83
+	environment.ambient_light_energy = .74
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.tonemap_exposure = 1.04
+	set_exposure(0)
 	environment.fog_enabled = true
 	environment.fog_density = .004
 	environment.fog_light_color = Color("e7e1d7")
-	environment.fog_sun_scatter = .45
+	environment.fog_sun_scatter = .22
 	probe = ReflectionProbe.new()
 	probe.size = Vector3(56,16,66)
 	probe.position = Vector3(0,4,0)
@@ -227,6 +238,7 @@ func lighting():
 	probe.box_projection = true
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.enable_shadows = true
+	probe.intensity = .72
 	probe.cull_mask = 1
 	add_child(probe)
 
@@ -234,7 +246,11 @@ func finish_surfaces():
 	var noise = FastNoiseLite.new()
 	noise.frequency = .067
 	noise.fractal_octaves = 5
+	# Keep variation subtle even at the darkest texel.
 	var img = noise.get_seamless_image(256,256)
+	var values = img.get_data()
+	for i in values.size(): values[i] = 217+int(values[i]*.148)
+	img = Image.create_from_data(256,256,false,Image.FORMAT_L8,values)
 	img.generate_mipmaps()
 	var grain = ImageTexture.create_from_image(img)
 	var normal = noise.get_seamless_image(256,256)
@@ -250,7 +266,17 @@ func finish_surfaces():
 				mat.normal_scale = .68 if mat.resource_name in ["concrete","wall"] else .14
 				mat.roughness_texture = grain
 				mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-				mat.roughness = .95 if mat.resource_name in ["concrete","wall"] else .78
+				match mat.resource_name:
+					"concrete","wall","tile":
+						mat.roughness = .99
+						mat.metallic_specular = .17
+					"enamel","rust","teal","roof":
+						mat.roughness = .79
+						mat.metallic = .21
+						mat.metallic_specular = .32
+					_:
+						mat.roughness = .62
+						mat.metallic_specular = .4
 				mat.uv1_triplanar = true
 				mat.uv1_world_triplanar = true
 				mat.uv1_scale = Vector3.ONE*.48

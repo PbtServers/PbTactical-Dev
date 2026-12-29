@@ -10,6 +10,7 @@ cleanup() {
 }
 trap cleanup EXIT
 export XDG_DATA_HOME="$logs/data"
+export PBT_CHECK_VIDEO=1
 "$engine" --headless --path . --script res://tests/check.gd > "$logs/check" 2>&1 || { cat "$logs/check"; exit 1; }
 grep -q 'CHECKS 0' "$logs/check" || { cat "$logs/check"; exit 1; }
 "$engine" --headless --path . --quit-after 620 -- --server > "$logs/server" 2>&1 &

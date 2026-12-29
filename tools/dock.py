@@ -9,7 +9,7 @@ def material(name,color,met=.0,rough=.6):
  p.inputs['Base Color'].default_value=tuple((int(color[i:i+2],16)/255)**2.2 for i in [0,2,4])+(1,)
  p.inputs['Metallic'].default_value=met;p.inputs['Roughness'].default_value=rough
  mats[name]=a
-for spec in [('iron','36434a',.67,.42),('zinc','a2a8a6',.72,.34),('concrete','bcb6a6'),('silo','e3e3da',.37,.35),('teal','276074',.47,.38),('rust','a1452d',.41,.4),('gold','e5a331',.38,.42),('tire','25282a'),('glass','526e82',.68,.16),('stripe','e2d9bf'),('roof','51616b',.42,.51),('wall','b8aea0'),('asphalt','77746d',0,.75)]:material(*spec)
+for spec in [('iron','36434a',.67,.42),('zinc','a2a8a6',.72,.34),('concrete','a29c90'),('silo','b5b8b2',.21,.65),('teal','276074',.47,.38),('rust','a1452d',.41,.4),('gold','e5a331',.38,.42),('tire','25282a'),('glass','526e82',.68,.16),('stripe','e2d9bf'),('roof','51616b',.42,.51),('wall','a69f93'),('asphalt','77746d',0,.75)]:material(*spec)
 def geo(k,pts,faces,r=0,smooth=0):
  v,f,sm=batches.setdefault((k,r),([],[],[]));u=len(v)
  v.extend(pts);f.extend([tuple(u+i for i in face) for face in faces]);sm.extend([i<smooth for i in range(len(faces))])
@@ -308,6 +308,82 @@ def hall(side):
 for side in [-1,1]:hall(side)
 with open('scripts/world/halls.json','w') as f:json.dump(shell,f,indent=None,separators=(',',':'))
 
+# Coastal skyline and foliage. A separate seed preserves the original deck.
+rng=np.random.default_rng(864)
+for key,tone in [('limestone','b5a992'),('clay','924f3f'),('bark','564935'),('pine','344835'),('sage','657044'),('olive','495a31'),('leaf','78844e')]:
+ material(key,tone,0,.91)
+def crown(x,y,z,r,h):
+ # Irregular conifer canopy with a staggered perimeter at each level.
+ n=13
+ rings=[]
+ for k in range(13):
+  t=k/12
+  radius=r*(.78+.4*m.sin(t*m.pi))*(1-t**2.5)**.58
+  ring=[]
+  for j in range(n):
+   a=m.tau*(j+.5*(k%2))/n
+   d=radius*rng.uniform(.78,1.18)
+   ring.append((x+d*m.cos(a),y+d*m.sin(a),z+h*t+rng.uniform(-.16,.16)))
+  rings.append(ring)
+ for k in range(12):
+  for j in range(n):
+   q=(j+1)%n
+   geo(rng.choice(['pine','pine','olive','sage'] if k>5 else ['pine','olive','pine']),[rings[k][j],rings[k][q],rings[k+1][q],rings[k+1][j]],[(0,1,2),(0,2,3)])
+def bush(x,y,h):
+ for j in range(8):
+  a=j*2.39
+  top=Vector((x+.41*h*m.cos(a),y+.41*h*m.sin(a),h*rng.uniform(.46,1.04)))
+  start=Vector((x,y,.016))
+  pipe('bark',start,top,.009,5)
+  for k in range(9):
+   mid=start.lerp(top,.23+.091*k)
+   t=a+k*2.4;d=Vector((m.cos(t),m.sin(t),rng.uniform(.24,1.35)))*h*.19
+   w=Vector((-d.y,d.x,.01))*.26
+   tip=mid+d;v=mid+d*.55
+   geo(rng.choice(['olive','leaf','sage','reed']),[mid,v+w,tip,v-w,v+Vector((0,0,.021))],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)])
+for s in [-1,1]:
+ for j in range(21):
+  x=-29+2.9*j
+  y=s*rng.uniform(33,34)
+  pipe('bark',(x,y,0),(x,y,6),.151)
+  crown(x,y,3.8,rng.uniform(.62,1.27),rng.uniform(4.4,8.35))
+ for j in range(12):
+  x=-48+j*8.6
+  y=s*rng.uniform(49,62)
+  height=rng.uniform(10.3,20)
+  slab('limestone' if j%3 else 'wall',x,y,height*.5,8,7.3,height)
+  slab('clay',x,y,height,8.4,7.7,.39)
+  slab('concrete',x+2,y,height+.8,2.4,3.1,1.44)
+  for k in range(4):
+   for i in range(4):
+    slab('roof',x-2.85+k*1.88,y-s*3.67,height-1.6-i*2.6,.89,.12,1.47)
+    slab('limestone',x-2.85+k*1.88,y-s*3.78,height-2.36-i*2.6,1.15,.35,.094)
+  pipe('iron',(x-2,y,height),(x-2,y,height+3.46),.046)
+  for k in range(3):pipe('iron',(x-2.74,y,height+3-k*.22),(x-1.26,y,height+3-k*.22),.022)
+ for j in range(18):
+  bush(s*25.99,rng.uniform(-29,29),rng.uniform(.43,1.19))
+ for j in range(10):
+  bush(rng.uniform(-22,22),30.96*s,rng.uniform(.38,.93))
+ for u,v in [(8.7,-9.01),(13.67,-9.02),(13.74,-16.97),(8.36,-16.98),(16.23,-22.05),(21.64,-17.5)]:
+  bush(s*u,s*v,rng.uniform(.48,.78))
+ # Twin rooftop heat exchangers with circular fan grilles and conduits
+ for j in [-1,1]:
+  x=11*s+1.94*j;y=-13*s
+  slab('roof',x,y,4.06,1.52,2.43,.2)
+  slab('zinc',x,y,4.47,1.38,2.32,.81,.032)
+  for i in [-1,1]:
+   v=y+i*.55
+   pipe('tire',(x,v,4.87),(x,v,4.91),.49,28)
+   pipe('iron',(x,v,4.91),(x,v,4.96),.105,18)
+   for k in range(12):
+    a=k*m.pi/6
+    pipe('zinc',(x,v,4.949),(x+.48*m.cos(a),v+.48*m.sin(a),4.933),.013,5)
+   for k in range(9):slab('iron',x,y+i*1.168,4.21+.066*k,1.12,.048,.031)
+   for k in range(14):slab('iron',x+i*.7,y,4.16+.047*k,.035,2.12,.022)
+  for k in range(2):
+   pipe('iron',(x,y+1.22,4.39+k*.16),(x,y+2.4,4.39+k*.16),.054)
+   pipe('iron',(x,y+2.4,4.39+k*.16),(x,y+2.4,3.94),.053)
+
 for (key,r),(v,f,smooth) in batches.items():
  mesh=b.data.meshes.new(key);mesh.from_pydata(v,[],f);mesh.update()
  for poly,sm in zip(mesh.polygons,smooth):poly.use_smooth=sm
@@ -340,9 +416,9 @@ def texture(name,channels,target,key='asphalt'):
  if target=='Normal':
   norm=nodes.nodes.new('ShaderNodeNormalMap');nodes.links.new(tex.outputs['Color'],norm.inputs['Color']);nodes.links.new(norm.outputs[0],pin)
  else:nodes.links.new(tex.outputs['Color'],pin)
-v=.52+.045*base+.1*grain-seam-.23*wet
+v=.422+.04*base+.078*grain-seam-.155*wet
 texture('Deck',[v,v*.99,v*.95],'Base Color')
-r=.82-.72*wet+.08*height
+r=.9-.65*wet+.06*height
 texture('Water',[r,r,r],'Roughness')
 texture('Grain',[.5-dy,.5-dx,.99],'Normal')
 for uv in ground.data.uv_layers.active.data:uv.uv*=7
@@ -362,8 +438,8 @@ drip*=np.sin(np.arange(size)*m.pi/size)[:,None]**2
 for key in ['wall','tile','concrete','teal','rust','enamel']:
  node=mats[key].node_tree.nodes.get('Principled BSDF')
  col=np.array(node.inputs['Base Color'].default_value[:3])**(1/2.2)
- tone=1+dust+np.minimum(drip,0)*.14
- if key in ['teal','rust','enamel']:tone=1+dust*.54+np.minimum(drip,0)*.12
+ tone=.91+dust+np.minimum(drip,0)*.14
+ if key in ['teal','rust','enamel']:tone=.92+dust*.54+np.minimum(drip,0)*.12
  texture('Weather_'+key,[c*tone for c in col],'Base Color',key)
 
 b.ops.export_scene.gltf(filepath=os.path.abspath('art/dock.glb'),export_format='GLB',export_apply=True,export_yup=True,export_animations=False)

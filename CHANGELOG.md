@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.8.0-dev · Horizon Update
+
+- Menos reflejos en pavimento seco, hormigón y pintura. Rugosidad variable del metal de las armas.
+- Sol menos intenso, exposición ajustable con F6 y F7 y restablecimiento con F8.
+- Cielo con nubes, vegetación, horizonte urbano y equipos de ventilación sobre los talleres.
+- Corrección de las gafas y el auricular que se desplazaban con el brazo. Nuevos ajustes de hombros, codos, cuello, rodilleras y botas.
+- Dos planos nuevos en una demo de 84 segundos.
+
 ## 0.7.0-dev · Harbor Update
 
 - Dos talleres transitables con iluminación interior, ventanas y bancos de trabajo.
