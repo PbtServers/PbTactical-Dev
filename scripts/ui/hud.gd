@@ -10,6 +10,7 @@ var ammo
 var header
 var center
 var cross
+var dot
 var damage
 const MINT = Color("70f5d2")
 const INK = Color("0d1924ed")
@@ -57,7 +58,7 @@ func setup(g):
 	rect(menu,0,0,474,648,INK)
 	rect(menu,62,61,44,5,MINT)
 	label(menu,62,78,380,70,"PbTactical",56)
-	label(menu,64,154,370,23,"DIQUE 07    /    MOTION   0.4.0-dev",15,MINT)
+	label(menu,64,154,370,23,"DIQUE 07    /    SOLAR   0.5.0-dev",15,MINT)
 	button("Entrenar     /     90 segundos",214,"practice")
 	button("Crear partida LAN",275,"host")
 	label(menu,62,349,350,24,"DIRECCIÓN DEL ANFITRIÓN",13,MINT)
@@ -84,6 +85,7 @@ func setup(g):
 	rect(overlay,353,20,446,42,INK)
 	header = label(overlay,353,20,446,42,"",16,MINT)
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dot = rect(overlay,574,322,4,4,Color("ff4937"))
 	cross = Control.new()
 	overlay.add_child(cross)
 	for p in [-1,1]:
@@ -167,4 +169,5 @@ func refresh(s):
 				center.text = "Empate" if r.winner<0 else "%s gana la %s" % [TEAMS[r.winner],"partida" if r.phase=="victoria" else "ronda"]
 			"juego":
 				if s.hp<=0: center.text = "Entras en la próxima ronda"
-	cross.visible = center.text==""
+	dot.visible = center.text=="" and game.zoom>.92 and s.weapon==0
+	cross.visible = center.text=="" and not dot.visible

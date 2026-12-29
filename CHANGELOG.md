@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.5.0-dev · Solar Update
+
+- Recorrido gráfico sin conexión, con cinco planos y controles de cámara.
+- Nuevo muelle con depósitos, grúas, contenedores, barreras inclinadas y asfalto húmedo.
+- Iluminación solar, reflejos estáticos, normal y rugosidad de superficies.
+- Visor circular del AR-07, corredera más detallada, pasamontañas y casco renovado.
+
 ## 0.4.0-dev · Motion Update
 
 - Esqueleto de 12 huesos con movimiento de hombros, rodillas y botas.

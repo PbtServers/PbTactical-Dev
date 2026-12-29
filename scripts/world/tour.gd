@@ -1,0 +1,102 @@
+extends Node
+
+const SECONDS = 7.0
+const COUNT = 5
+var index = 0
+var time = 0.0
+var frozen = false
+var camera
+var guns
+var yard
+var cast = []
+var status = {"angle":Vector2.ZERO,"reload":0.0,"life":1,"shots":0,"weapon":0}
+var fade
+var old_mouse
+
+func setup(game):
+	camera = game.camera
+	guns = game.guns
+	yard = game.yard
+	game.ui.hide()
+	old_mouse = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	Engine.max_fps = 24
+	if DisplayServer.get_name()!="headless":
+		get_window().size = Vector2i(960,540)
+	yard.quality(false)
+	yard.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	yard.sun.directional_shadow_max_distance = 36
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	for i in 2:
+		var actor = yard.fighter(-120-i,i)
+		actor.collision_layer = 0
+		actor.rotation.y = PI
+		cast.append(actor)
+	var layer = CanvasLayer.new()
+	add_child(layer)
+	fade = ColorRect.new()
+	layer.add_child(fade)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.color = Color.BLACK
+	show_frame(0.0)
+
+func _exit_tree():
+	if old_mouse!=null: Input.mouse_mode = old_mouse
+
+func _input(e):
+	if e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_ESCAPE: get_tree().quit()
+			KEY_SPACE: frozen = not frozen
+			KEY_LEFT,KEY_RIGHT:
+				index = posmod(index+(-1 if e.keycode==KEY_LEFT else 1),COUNT)
+				time = 0.5
+				show_frame(.04)
+			KEY_F11:
+				var win = get_window()
+				win.mode = Window.MODE_WINDOWED if win.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+
+func _process(dt):
+	if frozen: return
+	time += minf(dt,.15)
+	if time>=SECONDS:
+		index = (index+1)%COUNT
+		time = 0
+	show_frame(dt)
+
+func frame_camera(pos,target,fov):
+	camera.position = pos
+	camera.look_at(target,Vector3.UP)
+	camera.fov = fov
+
+func show_frame(dt):
+	var t = smoothstep(0.0,SECONDS,time)
+	fade.color.a = 1.0-smoothstep(0.0,.38,minf(time,SECONDS-time))
+	for weapon in guns: weapon.hide()
+	cast[0].position = Vector3(-.75,0,-1)
+	cast[0].rotation.y = PI-.22
+	cast[1].position = Vector3(3.6,0,-5)
+	cast[1].rotation.y = PI+.34
+	cast[1].visible = index!=2
+	status.weapon = 1 if index==3 else 0
+	match index:
+		0:
+			frame_camera(Vector3(.42-t*.75,1.56,6.6-1.42*t),Vector3(-.36,1.7,-8),68)
+			guns[0].show()
+			guns[0].position = Vector3(.166,-.171,-.49)
+			guns[0].rotation = Vector3(0,.105+sin(time)*.016,0)
+		1:
+			frame_camera(Vector3(-7+13*t,7.8-3.1*t,15),Vector3(0,2.4,-5),63)
+		2:
+			var a = lerpf(-.98,.93,t)
+			frame_camera(cast[0].position+Vector3(sin(a)*1.44,1.53,cos(a)*1.44),cast[0].position+Vector3(0,1.34,0),45)
+		3:
+			frame_camera(Vector3(-4.3,1.48,3.8),Vector3(0,1.2,-4),57)
+			guns[1].show()
+			guns[1].position = Vector3(.066,-.103,-.425)
+			guns[1].rotation = Vector3(.1,.18+.85*sin(PI*t),-.21)
+		4:
+			frame_camera(Vector3(-.18+1.6*t,.25+.75*t,10.6),Vector3(.4,2.25+3*t,-6),68)
+	for actor in cast:
+		if actor.visible: yard.animate(actor,status,dt)

@@ -1,5 +1,6 @@
 extends "res://scripts/network/match.gd"
 var camera
+var tour
 var ui
 var gun
 var me = 1
@@ -55,7 +56,6 @@ func _ready():
 		Engine.max_fps = 30
 	apply_window()
 	camera = Camera3D.new()
-	tone = AudioStreamPlayer.new()
 	ui = preload("res://scripts/ui/hud.gd").new()
 	add_child(camera)
 	guns = [yard.equip(camera,"ar07"),yard.equip(camera,"p12"),yard.equip(camera,"baton")]
@@ -66,11 +66,17 @@ func _ready():
 	camera.look_at(Vector3.ZERO)
 	add_child(ui)
 	ui.setup(self)
+	if "--demo" in args:
+		tour = preload("res://scripts/world/tour.gd").new()
+		add_child(tour)
+		tour.setup(self)
+		return
 	multiplayer.peer_connected.connect(joined)
 	multiplayer.peer_disconnected.connect(departed)
 	multiplayer.connection_failed.connect(func(): leave("Sin conexión al servidor"))
 	multiplayer.server_disconnected.connect(func(): leave("Servidor desconectado"))
 	multiplayer.connected_to_server.connect(connected)
+	tone = AudioStreamPlayer.new()
 	add_child(tone)
 	tone.stream = shot_sound()
 	tone.volume_db = -13
@@ -153,6 +159,7 @@ func leave(message=""):
 	ui.notice.text = message
 
 func _input(e):
+	if tour: return
 	if viewing:
 		if e.is_action_pressed("ui_cancel"): inspection(false)
 		elif e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -244,6 +251,7 @@ func _physics_process(dt):
 
 var last_shots = 0
 func _process(dt):
+	if tour: return
 	if mode=="server": return
 	gun.visible = false
 	flash.hide()
@@ -296,10 +304,10 @@ func _process(dt):
 	var bob = Vector3(sin(stride)*.009,cos(stride*2)*.007,0)*pace*(1-zoom)
 	var reload_phase = s.reload/maxf(.1,spec.time)
 	var drop = sin(PI*reload_phase)
-	var base = Vector3(.157,-.158,-.445) if s.weapon==0 else Vector3(.128,-.143,-.487)
-	var sight = Vector3(0,-.097,-.378) if s.weapon==0 else Vector3(0,-.048,-.435)
+	var base = Vector3(.166,-.171,-.49) if s.weapon==0 else Vector3(.128,-.143,-.487)
+	var sight = Vector3(0,-.103,-.42) if s.weapon==0 else Vector3(0,-.048,-.435)
 	gun.position = base.lerp(sight,zoom)+bob+Vector3(-drop*.065,-draw*.26-drop*.04,kick*.044)
-	gun.rotation = Vector3(kick*.046+drop*.28,drop*.35,-drop*.58)
+	gun.rotation = Vector3(kick*.046+drop*.28,drop*.35+.105*(1-zoom),-drop*.58)
 	if s.weapon==2:
 		gun.rotation = Vector3(.14-kick*1.38,0,-.23+kick*.92)
 		gun.position.x -= kick*.26
@@ -368,6 +376,7 @@ func setup_flash():
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color("ffdb83")
 	flame.material_override = mat
+	flame.layers = 2
 	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flash.hide()
 	flame.hide()

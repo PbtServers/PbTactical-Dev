@@ -1,6 +1,6 @@
 # PbTactical
 
-**0.4.0-dev · Motion Update · Dique 07 · Godot 4.5.1 · MIT**
+**0.5.0-dev · Solar Update · Dique 07 · Godot 4.5.1 · MIT**
 
 FPS táctico de PbtServers con entrenamiento individual y partidas por equipos en red local. El mapa, las armas y los personajes se construyen por código. El motor usa el renderizador de compatibilidad OpenGL.
 
@@ -9,15 +9,16 @@ FPS táctico de PbtServers con entrenamiento individual y partidas por equipos e
 Desde la raíz del repositorio actualizado, ejecuta:
 
 ```bash
-bash ./jugar.sh --portatil
+bash ./jugar.sh --demo
 ```
 
-El lanzador usa el motor del AppImage situado en `./build/motion/` para abrir los archivos locales. Sin el paquete, busca Godot estándar en el PATH. Puedes indicar otro ejecutable mediante `GODOT=godot4 bash ./jugar.sh`. El modo portátil arranca a 960 × 540 con límite de 30 FPS. En el menú puedes cambiar la resolución en ventana, la sensibilidad y el límite de FPS.
+El lanzador usa el motor del AppImage situado en `./build/solar/` para abrir los archivos locales. Sin el paquete, busca Godot estándar en el PATH. Puedes indicar otro ejecutable mediante `GODOT=godot4 bash ./jugar.sh`. El modo portátil arranca a 960 × 540 con límite de 30 FPS. En el menú puedes cambiar la resolución en ventana, la sensibilidad y el límite de FPS.
 
 Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo directamente. Si falla el montaje FUSE, antepón `APPIMAGE_EXTRACT_AND_RUN=1` al comando. El paquete es para Linux x86-64 con glibc. No incluye los controladores gráficos del sistema.
 
 | Opción del lanzador | Función |
 | --- | --- |
+| `--demo` | Recorrido gráfico automático de 35 s en bucle sin partida ni red |
 | Sin opciones | Menú con los ajustes guardados |
 | `--portatil` | Perfil de bajo consumo |
 | `--entrenar` | Entrenamiento de 90 segundos, cuatro blancos y récord local |
@@ -27,7 +28,7 @@ Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo direc
 
 ## Windows y desarrollo
 
-Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.4.0-dev.
+Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.5.0-dev.
 
 ## Red local
 
@@ -74,7 +75,7 @@ El código y los recursos originales generados por este proyecto se distribuyen 
 - [Identidad y marcas](TRADEMARKS.md)
 - [Historial de cambios](CHANGELOG.md)
 
-## Gráficos de la versión 0.4
+## Gráficos de la versión 0.5
 
 El perfil normal activa sombras solares, MSAA 2×, casquillos y luz de fogonazo. El perfil portátil mantiene los modelos, la animación, las marcas de impacto y la atmósfera con menos partículas. El botón de resolución del menú alterna ambos perfiles. El visor del fusil se alinea al mantener pulsado el botón derecho.
 
@@ -85,3 +86,9 @@ Los modelos originales se incluyen en `art/`. Para regenerarlos con Blender 4.3.
 En el menú principal pulsa **F4** para inspeccionar el equipo. Arrastra con el botón izquierdo para girar, usa la rueda para acercar, 1/2/3 para cambiar de arma, R para ver la recarga y Esc para volver. El visor usa el mismo operador que las partidas.
 
 Tras cambiar recursos, revisa [ASSET_LICENSES.md](ASSET_LICENSES.md) y ejecuta `bash tests/assets.sh`. Verifica la procedencia y el permiso antes de actualizar la lista de huellas. Las huellas detectan diferencias en los archivos y no acreditan titularidad.
+
+## Demo Solar
+
+Ejecuta `bash ./jugar.sh --demo` o usa `--demo` directamente con el AppImage. La cámara alterna fusil, panorámica del puerto, operador, pistola y pavimento húmedo. Las flechas saltan de plano, Espacio pausa, F11 alterna pantalla completa y Esc cierra. La demo usa una ventana de 960 × 540 con un límite de 24 FPS y sin MSAA. Conserva sombras solares y una sonda de reflexión estática. Los reflejos representan el entorno fijo, no los jugadores en movimiento. El rendimiento depende de la GPU.
+
+El escenario `art/dock.glb` se regenera por separado con `blender -b -t 4 -P tools/dock.py`. El script sobrescribe el mapa visual. Los volúmenes de colisión están definidos en `scripts/world/yard.gd`.

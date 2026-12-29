@@ -1,10 +1,10 @@
 # Inventario de recursos
 
-## Versión 0.4.0-dev
+## Versión 0.5.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
-| Geometría y materiales de Dique 07, personajes, AR-07, P-12 y bastón | Escenario en scripts/world/yard.gd y mallas GLB propias en art/, generadas con tools/models.py | MIT del proyecto |
+| Personajes, AR-07, P-12 y bastón | Mallas GLB propias en art/, generadas con tools/models.py | MIT del proyecto |
 | Interfaz y marcador | Código de scripts/ui/hud.gd | MIT del proyecto |
 | Sonido de disparo | Síntesis en game.gd, función shot_sound | MIT del proyecto |
 | Controles y tipografía predeterminada del motor | Godot y componentes incluidos | Consultar los [avisos de terceros](THIRD_PARTY_NOTICES.md) |
@@ -19,13 +19,18 @@ Añade una fila por archivo o conjunto con idéntica procedencia. Conserva una c
 
 ## Recursos de Motion Update
 
-El generador [tools/models.py](tools/models.py) parte de una escena vacía en Blender 4.3.2. Construye geometría, materiales y patrones de tejido a partir de primitivas, funciones matemáticas y una semilla fija. No carga bibliotecas de modelos ni imágenes descargadas. Las imágenes de los cuatro modelos están integradas en los GLB.
+El generador [tools/models.py](tools/models.py) parte de una escena vacía en Blender 4.3.2. Construye geometría, materiales y patrones de tejido a partir de primitivas, funciones matemáticas y una semilla fija. No carga bibliotecas de modelos ni imágenes descargadas. Las imágenes de los cinco modelos están integradas en los GLB.
 
 | Archivo | Contenido generado para el proyecto | Distribución prevista |
 | --- | --- | --- |
+| art/dock.glb | Muelle, depósitos, grúas, contenedores y mapas de asfalto, rugosidad y normales generados con tools/dock.py | MIT del proyecto |
 | art/operator.glb | Uniforme, máscara, casco, equipo, armas exteriores y extremidades | MIT del proyecto |
 | art/ar07.glb | Fusil, guantes y cargador | MIT del proyecto |
 | art/p12.glb | Pistola, corredera, cargador y guantes | MIT del proyecto |
 | art/baton.glb | Bastón y mano | MIT del proyecto |
 
 La lista [assets.sha256](assets.sha256) fija las versiones revisadas de los modelos, icono, generador y código de efectos. Para incorporar recursos de terceros hay que identificar autor, URL, versión y condiciones de modificación, uso comercial, atribución y redistribución antes de añadirlos. Si faltan permisos, no se incorporan.
+
+## Solar Update
+
+Las superficies del pavimento y los patrones de humedad se calculan con ruido de semilla fija. Las dos herramientas de Blender crean escenas vacías, construyen sus propias mallas y empaquetan las imágenes dentro de los GLB. El recorrido utiliza los mismos modelos que la partida. No necesita música, vídeos ni descargas externas.

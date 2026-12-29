@@ -29,6 +29,10 @@ func run():
 	await physics_frame
 	var p = g.state[1]
 	verify(g.state.size()==5,"entrenamiento")
+	verify(g.yard.dock.has_node("Pavement"),"superficie de Dique 07")
+	verify(g.yard.probe.box_projection,"sonda de entorno")
+	g.yard.quality(false)
+	verify(g.yard.sun.shadow_enabled and g.yard.probe.visible,"sol y reflejos")
 	verify(g.guns[0].has_node("Magazine"),"modelo AR")
 	verify(g.actors[-1].get_meta("rig").has_node("Body"),"operador")
 	g.yard.impact(Vector3.ZERO,Vector3.UP)
