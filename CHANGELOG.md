@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.6.0-dev · Realism Update
+
+- Dique 07 pasa de 34 × 44 a 54 × 64 m con dos rutas cubiertas, seis depósitos interiores, nuevos talleres, vegetación y carretilla.
+- Guantes completos en primera y tercera persona, desgaste del metal y costuras del uniforme.
+- Recarga sincronizada, sombras de contacto, humo, polvo y chispas según el material.
+- Demo de 56 segundos con ocho planos. La red requiere la misma versión en todos los equipos.
+
 ## 0.5.0-dev · Solar Update
 
 - Recorrido gráfico sin conexión, con cinco planos y controles de cámara.

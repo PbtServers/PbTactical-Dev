@@ -24,6 +24,9 @@ def texture(key, palette):
  a=field(8)+field(22)*.48+field(64)*.23+field(135)*.11
  rgb=np.array(palette)[np.digitize(a,[-.65,-.05,.68])]/255
  grain=rng.normal(0,.026,a.shape)+.024*np.cos(x*m.pi)+.014*np.cos(y*m.pi)
+ if key in ['cloth','vest','glove']:
+  grain[:,[5,12,499,506]]-=.12
+  grain[(y%12<8)&((x==7)|(x==10)|(x==501)|(x==504))]+=.17
  pix=np.ones((size,size,4),dtype='float32')
  pix[:,:,:3]=np.clip(rgb+grain[:,:,None],0,1)
  im=b.data.images.new(key,width=size,height=size,alpha=False)
@@ -34,6 +37,24 @@ def texture(key, palette):
 texture('cloth',[(43,48,44),(73,78,67),(94,97,77),(123,117,91)])
 texture('vest',[(91,82,61),(100,90,68),(109,99,77),(114,104,81)])
 texture('glove',[(30,31,31),(35,37,37),(39,40,40),(44,46,46)])
+# Marcas de mecanizado y roces sobre el metal pavonado.
+def patina():
+ n=512
+ y,x=np.mgrid[0:n,0:n]
+ base=rng.normal(.0,.015,(n,n))+rng.normal(0,.01,(n,1))
+ for _ in range(165):
+  u,v=rng.integers(0,n,2)
+  length=rng.integers(3,60);angle=rng.normal(.35,.47)
+  t=np.arange(length)
+  base[(v+np.sin(angle)*t).astype(int)%n,(u+np.cos(angle)*t).astype(int)%n]+=rng.uniform(.06,.32)*np.sin(t*np.pi/length)
+ pix=np.ones((n,n,4),dtype='float32')
+ pix[:,:,:3]=np.clip(np.array([.245,.275,.298])+base[:,:,None],.03,.86)
+ im=b.data.images.new('Patina',width=n,height=n,alpha=False)
+ im.pixels.foreach_set(pix.ravel());im.pack()
+ nodes=materials['gun'].node_tree
+ tex=nodes.nodes.new('ShaderNodeTexImage');tex.image=im
+ nodes.links.new(tex.outputs['Color'],nodes.nodes.get('Principled BSDF').inputs['Base Color'])
+patina()
 def sleeve(start,end,r1,r2):
  a=Vector(start);d=Vector(end)-a;q=d.to_track_quat('Z','Y')
  vs=[];fs=[];n=20;rows=26
@@ -42,7 +63,7 @@ def sleeve(start,end,r1,r2):
   for i in range(n):
    u=2*m.pi*i/n
    crease=m.sin(t*37+2*m.sin(u*2+t*9))*.052+m.sin(t*68+u*3)*.024
-   r=(r1+(r2-r1)*t)*(1+crease+.04*m.cos(3*u+t*4)+.065*m.sin(t*m.pi))
+   r=(r1+(r2-r1)*t)*(1+crease*1.23+.04*m.cos(3*u+t*4)+.065*m.sin(t*m.pi))
    vs.append(a+d*t+q@Vector((r*m.cos(u),r*m.sin(u),0)))
    if j:
     k=(j-1)*n+i;l=(j-1)*n+(i+1)%n;fs.append((k,l,l+n,k+n))
@@ -88,19 +109,70 @@ def save(name):
  if '--preview' in sys.argv and name=='operator':return
  b.ops.export_scene.gltf(filepath=os.path.abspath('art/'+name+'.glb'),export_format='GLB',export_yup=True,export_animations=False,export_cameras=False)
  b.ops.object.select_all(action='SELECT');b.ops.object.delete();parts.clear()
-def arm(a,w,p):
+def digit(path,r):
+ # Tapered cross sections follow the bends of each phalanx.
+ p=list(map(Vector,path))
+ v=[];faces=[]
+ axis=(p[1]-p[0]).cross(p[-1]-p[0]).normalized()
+ for k,pt in enumerate(p):
+  tangent=(p[min(k+1,len(p)-1)]-p[max(0,k-1)]).normalized()
+  lateral=tangent.cross(axis).normalized()
+  vertical=lateral.cross(tangent)
+  radius=r*(1-.18*k/(len(p)-1))
+  for j in range(12):
+   t=m.tau*j/12
+   v.append(pt+radius*(lateral*m.cos(t)-vertical*m.sin(t)*.95))
+   if k:
+    a=(k-1)*12+j;d=(k-1)*12+(j+1)%12
+    faces.append((a,d,d+12,a+12))
+ mesh=b.data.meshes.new("Glove");mesh.from_pydata(v,[],faces);mesh.update()
+ for f in mesh.polygons:f.use_smooth=True
+ obj=b.data.objects.new("Finger",mesh);b.context.collection.objects.link(obj)
+ mesh.materials.append(materials['glove']);parts.setdefault(part,[]).append(obj)
+ oval(p[-1],(radius*2,)*3,'glove')
+ for a,c in zip(p[1:-2],p[2:-1]):
+  rod(a.lerp(c,.13),a.lerp(c,.8),r*.93,'rubber',r*.87)
+def glove(kind):
+ if kind=='rail':
+  oval((-.042,.218,-.055),(.084,.131,.066),'glove')
+  oval((-.068,.211,-.049),(.04,.09,.062),'pad')
+  digit([(-.06,.175,-.051),(-.061,.193,-.014),(-.053,.212,.011),(-.052,.246,.019),(-.049,.276,.021)],.017)
+  for j in range(4):
+   y=.203+j*.025
+   z=[-.024,-.009,.002,.006][j]
+   digit([(-.042,y,-.063),(-.009,y,-.065),(.024,y,-.059),(.046,y,-.045),(.052,y,z)],.0118)
+   oval((-.045,y,-.079),(.042,.02,.018),'pad')
+  for j in range(7):box((-.087,.187+j*.008,-.049),(.002,.005,.002),'sand')
+ elif kind=='brace':
+  oval((-.061,-.053,-.123),(.066,.099,.085),'glove')
+  digit([(-.062,-.073,-.115),(-.062,-.052,-.08),(-.055,-.028,-.068),(-.05,.014,-.069)],.015)
+  for j in range(4):
+   z=-.105-j*.019
+   digit([(-.065,-.047,z),(-.048,-.013,z),(-.014,.002,z),(.018,.001,z),(.04,-.017,z)],.0097)
+ else:
+  y=0 if kind=='stick' else -.066
+  z=-.038 if kind=='stick' else -.074
+  oval((.037,y-.018,z-.036),(.056,.095,.095),'glove')
+  oval((.062,y-.017,z-.037),(.022,.065,.071),'pad')
+  digit([(.039,y-.025,z-.024),(.011,y-.052,z-.018),(-.02,y-.05,z-.008),(-.036,y-.024,z),(-.035,y+.011,z-.002)],.015)
+  for j in range(4):
+   h=z-j*.022
+   d=.083 if j==0 and kind!='stick' else .041-j*.001
+   digit([(.043,y-.014,h),(.046,y+.013,h),(.03,y+d-.006,h),(.006,y+d,h),(-.019,y+d-.003,h),(-.031,y+d-.021,h)],.011)
+   oval((.058,y+.006,h),(.021,.028,.019),'rubber')
+   box((.072,y-.02,h-.004),(.002,.016,.001),'sand')
+def arm(a,w,kind):
  sleeve(a,w,.066,.044)
+ v=Vector(w)-Vector(a)
  for k in range(1,6):
-  v=Vector(w)-Vector(a);pt=Vector(a)+v*(k/7)
+  pt=Vector(a)+v*(k/7)
   rod(pt,pt+v*.046,.07-k*.0037,'fold' if k%2 else 'cloth',.063-k*.0035)
- rod(Vector(w)-(Vector(w)-Vector(a))*.13,w,.051,'rubber')
- oval(p,(.099,.129,.104),'glove')
- for i in range(4):
-  x=p[0]-.042+i*.026
-  oval((x,p[1]-.042,p[2]+.025),(.027,.051,.035),'pad')
+ rod(Vector(w)-v*.13,w,.051,'rubber')
+ rod(Vector(w)-v*.098,Vector(w)-v*.042,.053,'belt')
+ oval(w,(.085,.087,.078),'glove')
+ glove(kind)
 def grip():
- arm((.17,-.41,-.32),(.03,-.104,-.098),(0,-.061,-.075))
- for j in range(3):oval((-.032,-.042,-.056-j*.019),(.028,.07,.02),'glove')
+ arm((.17,-.41,-.32),(.043,-.119,-.112),'grip')
 def rifle(hands):
  global part
  part='Receiver'
@@ -153,6 +225,11 @@ def rifle(hands):
   a=i*m.tau/14
   rod((.014*m.cos(a),-.041+.014*m.sin(a),.141),(.014*m.cos(a),-.041+.014*m.sin(a),.151),.0014,'dark',n=6)
  box((0,-.094,.06),(.019,.003,.003),'team')
+ for i in [-1,1]:
+  for j in range(6):
+   box((i*.043,-.102+j*.009,.014),(.002,.003,.012),'sand',.0006)
+  for j in range(10):
+   box((i*.039,.179+j*.023,.026),(.003,.014,.003),'steel',.0006)
  part='Magazine'
  box((0,.104,-.118),(.062,.092,.17),'dark',.009,(.12,0,0))
  for j in range(6):box((0,.11+j*.002,-.081-j*.021),(.064,.094,.006),'gun')
@@ -160,11 +237,7 @@ def rifle(hands):
  if hands:
   part='Hands';grip()
   part='Support'
-  arm((-.33,-.31,-.34),(-.074,.167,-.074),(-.035,.235,-.05))
-  for j in range(4):
-   oval((.021,.199+j*.026,-.042),(.051,.026,.037),'glove')
-   oval((.042,.199+j*.026,-.029),(.021,.026,.035),'pad')
-  oval((-.046,.241,.001),(.031,.117,.041),'pad')
+  arm((-.33,-.31,-.34),(-.069,.17,-.063),'rail')
 rifle(True);save('ar07')
 part='Slide'
 for side in [-1,1]:
@@ -195,20 +268,32 @@ part='Magazine'
 box((0,-.05,-.109),(.035,.05,.109),'steel')
 box((0,-.06,-.166),(.052,.073,.018),'rubber')
 part='Hands';grip()
-part='Support';arm((-.22,-.385,-.34),(-.06,-.078,-.135),(-.031,-.023,-.113))
+part='Support';arm((-.22,-.385,-.34),(-.06,-.078,-.135),'brace')
 save('p12')
 if '--guns' in sys.argv: sys.exit(0)
 part='Baton'
 rod((0,0,-.145),(0,0,.37),.02,'gun',.014)
 for i in range(10):rod((0,0,-.146+i*.014),(0,0,-.135+i*.014),.024,'rubber')
 rod((0,0,.35),(0,0,.375),.019,'gold')
-arm((.12,-.33,-.33),(.04,-.055,-.094),(0,0,-.065))
+arm((.12,-.33,-.33),(.04,-.055,-.094),'stick')
 save('baton')
 part='Body'
+# Correas de ajuste, cinchas, bolsillos y hebillas.
+for i in [-1,1]:
+ for z in [1.075,1.134,1.193]:
+  box((i*.211,-.014,z),(.028,.241,.031),'belt',.004)
+  box((i*.227,.021,z),(.009,.058,.035),'rubber',.003)
+  box((i*.232,.018,z),(.006,.037,.021),'vest',.002)
+ for j in range(4):
+  box((i*(.061+j*.038),.159,1.018),(.021,.023,.074),'belt',.005)
+ for j in range(11):
+  box((i*.18,.179,1.288+j*.009),(.004,.006,.005),'sand',.001)
+box((0,.176,1.017),(.091,.027,.063),'dark',.006)
+box((0,.192,1.017),(.058,.008,.037),'belt',.003)
 oval((0,0,1.175),(.456,.297,.585),'cloth')
 box((0,0,1.22),(.419,.303,.39),'vest',.042)
 oval((0,0,.944),(.373,.278,.257),'cloth')
-box((0,0,1.015),(.426,.303,.066),'rubber',.029)
+box((0,0,1.015),(.392,.303,.066),'rubber',.029)
 box((0,.165,1.014),(.112,.034,.062),'steel')
 for i in [-1,1]:
  box((i*.144,0,1.395),(.084,.305,.071),'belt',.031)
@@ -327,24 +412,26 @@ for i in [-1,1]:
   oval((-.028,.169,1.555),(.048,.025,.023),'rubber')
  side='L' if i<0 else 'R'
  part='Upper'+side
- a=(i*.222,0,1.342);e=(i*.284,.105,1.092);w=(-.091 if i<0 else -.048,.334-i*.135,1.252)
+ a=(i*.222,0,1.342);e=(i*.284,.105,1.092);w=(-.112,.386,1.271) if i<0 else (-.024,.16,1.233)
  oval(a,(.17,.18,.176),'cloth')
  sleeve(a,e,.091,.073)
  rod(Vector(a).lerp(Vector(e),.29),Vector(a).lerp(Vector(e),.43),.103,'team')
  box((i*.336,.024,1.242),(.033,.099,.121),'belt',.01,(0,-.215*i,0))
  box((i*.354,.025,1.246),(.011,.069,.069),'cloth',.004,(0,-.215*i,0))
  for j in range(3):box((i*.362,.028,1.262-j*.014),(.009,.049,.006),'stripe' if 'stripe' in materials else 'sand')
+ for j in range(5):
+  box((i*.353,.056,1.2+j*.02),(.008,.009,.011),'sand',.002)
  part='Fore'+side
  oval(e,(.154,.15,.149),'fold')
  sleeve(e,w,.075,.054)
- oval(w,(.095,.108,.089),'glove')
- for k in range(4):
-  oval((w[0]-.038*i,w[1]+(k-1.5)*.026,w[2]+.021),(.046,.025,.064),'pad')
- if i<0:
-  for j in range(4):
-   oval((-.033,.429+j*.027,1.266),(.055,.027,.054),'glove')
-   oval((-.022,.429+j*.027,1.285),(.028,.026,.034),'pad')
-  oval((-.112,.481,1.306),(.032,.096,.044),'glove')
+ for f in [.74,.82]:
+  pt=Vector(e).lerp(Vector(w),f)
+  rod(pt,pt+(Vector(w)-Vector(e))*.06,.068,'belt',.065)
+ start=len(parts[part])
+ glove('rail' if i<0 else 'grip')
+ for obj in parts[part][start:]:
+  obj.location=obj.location*.78+Vector((-.058,.253,1.32))
+  obj.scale=(.78,.78,.78)
 # Reuse the full view model, with the grip registered to the right hand.
 rifle(False)
 parts['Rifle']=parts.pop('Receiver')+parts.pop('Magazine')

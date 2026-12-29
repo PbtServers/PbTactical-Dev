@@ -37,6 +37,17 @@ func run():
 	verify(g.actors[-1].get_meta("rig").has_node("Body"),"operador")
 	g.yard.impact(Vector3.ZERO,Vector3.UP)
 	verify(g.yard.marks.size()==1,"impacto")
+	verify(g.yard.haze.size()==1,"polvo")
+	var handling = preload("res://scripts/world/handling.gd")
+	handling.pose(g.guns[0],0,.5)
+	verify(g.guns[0].get_node("Magazine").position.y<-.2,"extracción")
+	handling.pose(g.guns[0],0,1.0)
+	verify(g.guns[0].get_node("Support").position.is_zero_approx(),"retorno de la mano")
+	for i in 10:
+		var pos = g.point(i)
+		var ray = PhysicsRayQueryParameters3D.create(pos+Vector3.UP*2,pos-Vector3.UP,1,[g.actors[1].get_rid()])
+		var hit = g.get_world_3d().direct_space_state.intersect_ray(ray)
+		verify(not hit.is_empty() and absf(hit.position.y)<.01,"suelo de salida")
 	g.yard.quality(true)
 	verify(not g.yard.sun.shadow_enabled,"perfil portátil")
 	g.commands[1] = [Vector2.ZERO,Vector2.ZERO,33,g.elapsed]

@@ -61,7 +61,7 @@ func respawn(id):
 	commands.erase(id)
 
 func point(i):
-	return Vector3([0,-7,7,-13,13][i>>1],0.01,18 if i%2==0 else -18)
+	return Vector3([0,-7,7,-13,13][i>>1],0.01,28.5 if i%2==0 else -28.5)
 
 
 @rpc("any_peer","call_remote","unreliable_ordered",1)
@@ -146,8 +146,9 @@ func shoot(id,ads):
 	var result = get_world_3d().direct_space_state.intersect_ray(query)
 	if result.is_empty(): return
 	if not result.collider.has_meta("player"):
-		if mode!="server": yard.impact(result.position,result.normal)
-		if mode in ["server","host"]: surface_hit.rpc(result.position,result.normal)
+		var finish = result.collider.get_meta("finish","concrete")
+		if mode!="server": yard.impact(result.position,result.normal,finish)
+		if mode in ["server","host"]: surface_hit.rpc(result.position,result.normal,finish)
 		return
 	var target = result.collider.get_meta("player")
 	var victim = state[target]
@@ -160,5 +161,5 @@ func shoot(id,ads):
 		actors[target].collision_layer = 0
 
 @rpc("authority","call_remote","unreliable")
-func surface_hit(point:Vector3,normal:Vector3):
-	if mode=="client": yard.impact(point,normal)
+func surface_hit(point:Vector3,normal:Vector3,finish:String):
+	if mode=="client": yard.impact(point,normal,finish)

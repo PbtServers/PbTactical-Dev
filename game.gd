@@ -312,20 +312,13 @@ func _process(dt):
 		gun.rotation = Vector3(.14-kick*1.38,0,-.23+kick*.92)
 		gun.position.x -= kick*.26
 	if s.weapon!=2:
-		var mag = gun.get_node("Magazine")
-		var support = gun.get_node("Support")
-		var reach = smoothstep(.02,.24,1-reload_phase)*smoothstep(.0,.24,reload_phase)
-		var dip = pow(drop,5)
-		mag.position = Vector3(-.052*dip,-.255*dip,.038*dip)
-		var grip = Vector3(.012,-.072,.125) if s.weapon==0 else Vector3(.024,-.032,.04)
-		support.position = grip*reach+mag.position
-		support.rotation.z = -.16*reach
-		if s.weapon==1: gun.get_node("Slide").position.z = .048*pow(kick,2)
+		preload("res://scripts/world/handling.gd").pose(gun,s.weapon,1-reload_phase,kick)
 	if flash_time>0 and s.weapon!=2 and gun.visible:
 		flash_time -= dt
 		flame.position = gun.transform*Vector3(0,0,-.704 if s.weapon==0 else -.229)
 		flame.scale = Vector3(1,1,randf_range(.8,1.65))
 		flame.show()
+		if flash_time<=0: yard.puff(flame.global_position,Vector3.UP*.28-camera.global_basis.z*.38,"b7bfc6")
 		flash.position = flame.position+Vector3.UP*.1
 		flash.visible = not low
 	ui.refresh(s)

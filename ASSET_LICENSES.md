@@ -1,6 +1,6 @@
 # Inventario de recursos
 
-## Versión 0.5.0-dev
+## Versión 0.6.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
@@ -34,3 +34,7 @@ La lista [assets.sha256](assets.sha256) fija las versiones revisadas de los mode
 ## Solar Update
 
 Las superficies del pavimento y los patrones de humedad se calculan con ruido de semilla fija. Las dos herramientas de Blender crean escenas vacías, construyen sus propias mallas y empaquetan las imágenes dentro de los GLB. El recorrido utiliza los mismos modelos que la partida. No necesita música, vídeos ni descargas externas.
+
+## Realism Update
+
+Los guantes y el desgaste se generan con tools/models.py. La ampliación, la carretilla, la vegetación y los talleres proceden de tools/dock.py. Las sombras de contacto, el humo y las poses se definen en scripts/world/contact.gd, yard.gd y handling.gd. Estas incorporaciones usan la licencia MIT del proyecto. No se han importado modelos, mapas, sonidos, marcas ni texturas de otros juegos.

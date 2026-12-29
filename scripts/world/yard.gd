@@ -5,9 +5,11 @@ var dock
 var probe
 var environment
 var weather = []
+var contacts
 
-func collision(pos,size,barrier=false):
+func collision(pos,size,barrier=false,finish="concrete"):
 	var base = StaticBody3D.new()
+	base.set_meta("finish",finish)
 	add_child(base)
 	base.position = pos
 	var collider = CollisionShape3D.new()
@@ -48,26 +50,50 @@ func fragment(pos,size,tint):
 	return mesh
 
 func _ready():
-	collision(Vector3(0,-.5,0),Vector3(34,1,44))
+	collision(Vector3(0,-.5,0),Vector3(54,1,64),false,"pavement")
 	for side in [-1,1]:
-		collision(Vector3(0,3,22*side),Vector3(35,6,1))
-		collision(Vector3(17*side,3,0),Vector3(1,6,44))
+		collision(Vector3(0,3,32*side),Vector3(55,6,1))
+		collision(Vector3(27*side,3,0),Vector3(1,6,64))
 		for p in [Vector3(-6,1.4,10),Vector3(11,1.4,5),Vector3(4,1.4,2)]:
-			collision(Vector3(p.x*side,p.y,p.z*side),Vector3(5,2.8,3))
+			collision(Vector3(p.x*side,p.y,p.z*side),Vector3(5,2.8,3),false,"metal")
 		for p in [Vector3(6,.55,13),Vector3(-12,.55,1),Vector3(-2,.55,6)]:
 			collision(Vector3(p.x*side,p.y,p.z*side),Vector3.ZERO,true)
+		for p in [Vector2(19,14),Vector2(13,-20),Vector2(-7,-23),Vector2(17,-7),Vector2(-21,-24)]:
+			collision(Vector3(p.x*side,1.4,p.y*side),Vector3(5,2.8,3),false,"metal")
+		for p in [Vector2(12,18),Vector2(-15,12),Vector2(3,-21),Vector2(21,-17),Vector2(-17,-2)]:
+			collision(Vector3(p.x*side,.55,p.y*side),Vector3.ZERO,true)
+		collision(Vector3(19*side,4.73,0),Vector3(7.5,.4,20),false,"metal")
+		for dx in [-3.1,3.1]:
+			for z in [-9,-3,3,9]:
+				collision(Vector3(19*side+dx,2.36,z),Vector3(.28,4.72,.29),false,"metal")
+		for p in [Vector2(22,20),Vector2(16,23),Vector2(-3,25)]:
+			var tank = StaticBody3D.new()
+			tank.set_meta("finish","metal")
+			add_child(tank)
+			tank.position = Vector3(p.x*side,3,p.y*side)
+			var body = CollisionShape3D.new()
+			body.shape = CylinderShape3D.new()
+			body.shape.radius = 2.09
+			body.shape.height = 6
+			tank.add_child(body)
+	collision(Vector3(-10,.57,5.7),Vector3(1.68,1.14,2.7),false,"metal")
+	collision(Vector3(-10,1.37,6.91),Vector3(1.18,2.68,.22),false,"metal")
+	collision(Vector3(-10,2.2,5.7),Vector3(1.25,.12,1.55),false,"metal")
+	for side in [-1,1]:
+		collision(Vector3(-10+.375*side,.07,7.66),Vector3(.132,.12,1.224),false,"metal")
 	if dedicated: return
 	dock = acquire("dock")
 	add_child(dock)
 	lighting()
 	finish_surfaces()
+	contacts = preload("res://scripts/world/contact.gd").build(self)
 	for side in [-1,1]:
 		var sign = Label3D.new()
 		sign.text = "DIQUE    /    07"
 		sign.font_size = 100
 		sign.pixel_size = .008
 		sign.modulate = Color("293c48")
-		sign.position = Vector3(3,3,side*21.46)
+		sign.position = Vector3(3,3,side*31.46)
 		sign.rotation.y = PI if side==1 else 0
 		add_child(sign)
 
@@ -169,7 +195,7 @@ func lighting():
 	environment.fog_light_color = Color("e7e1d7")
 	environment.fog_sun_scatter = .45
 	probe = ReflectionProbe.new()
-	probe.size = Vector3(36,16,46)
+	probe.size = Vector3(56,16,66)
 	probe.position = Vector3(0,4,0)
 	probe.origin_offset = Vector3(0,-2,0)
 	probe.box_projection = true
@@ -208,11 +234,40 @@ func quality(low):
 	light_mode = low
 	if dedicated: return
 	sun.shadow_enabled = not low
+	contacts.visible = not low
 	probe.visible = not low
 	for mat in weather: mat.normal_enabled = not low
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
 
-func impact(point,normal):
+var haze = []
+var plume_texture
+
+func puff(point,velocity,tint):
+	if light_mode or haze.size()>=16: return
+	if plume_texture==null:
+		plume_texture = GradientTexture2D.new()
+		plume_texture.width = 64
+		plume_texture.height = 64
+		plume_texture.fill = GradientTexture2D.FILL_RADIAL
+		plume_texture.fill_from = Vector2(.5,.5)
+		plume_texture.fill_to = Vector2(1,.5)
+		var gradient = Gradient.new()
+		gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
+		plume_texture.gradient = gradient
+	var mist = Sprite3D.new()
+	mist.texture = plume_texture
+	mist.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mist.modulate = Color(tint)
+	mist.layers = 2
+	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mist)
+	mist.position = point
+	mist.scale = Vector3.ONE*.15
+	haze.append([mist,velocity,.57])
+
+func impact(point,normal,finish="concrete"):
+	var metal = finish=="metal"
+	puff(point+normal*.07,normal*.42+Vector3.UP*.38,"bfc5cb" if metal else "cfbfa7")
 	var mark = fragment(point+normal*0.006,Vector3(.05,.05,.008),"252329")
 	mark.look_at(mark.global_position+normal,Vector3.RIGHT if absf(normal.y)>.95 else Vector3.UP)
 	mark.rotate_object_local(Vector3.RIGHT,PI/2)
@@ -220,12 +275,21 @@ func impact(point,normal):
 	if marks.size()>(14 if light_mode else 48): marks.pop_front().queue_free()
 	for i in (3 if light_mode else 8):
 		var v = (normal+Vector3(randf_range(-.7,.7),randf_range(-.7,.7),randf_range(-.7,.7))).normalized()
-		var spark = fragment(point+normal*.02,Vector3(.012,.012,.074),"ffae42" if i%2 else "b09c88")
+		var spark = fragment(point+normal*.02,Vector3(.012,.012,.074 if metal else .021),"ffae42" if metal and i%2 else ("666364" if finish=="pavement" else "b09c88"))
 		spark.look_at(spark.position+v,Vector3.RIGHT if absf(v.y)>.95 else Vector3.UP)
 		spark.rotate_object_local(Vector3.RIGHT,PI/2)
 		particles.append([spark,v*randf_range(1.4,4.7),.24])
 
 func _process(dt):
+	for i in range(haze.size()-1,-1,-1):
+		var h = haze[i]
+		h[2] -= dt
+		h[0].position += h[1]*dt
+		h[0].scale += Vector3.ONE*dt*1.65
+		h[0].modulate.a = maxf(h[2],0)
+		if h[2]<=0:
+			h[0].queue_free()
+			haze.remove_at(i)
 	for i in range(particles.size()-1,-1,-1):
 		var p = particles[i]
 		p[2] -= dt
