@@ -11,7 +11,7 @@ fi
 case "${1:-}" in
  --servidor) exec "$engine" --path "$game" --headless -- --server ;;
  --licencias) cat "$game/LICENSE" "$root"/usr/licenses/*.txt; exit 0 ;;
- --ayuda|--help|-h) echo 'PbTactical 0.2.0-dev · Dique 07
+ --ayuda|--help|-h) echo 'PbTactical 0.3.0-dev · Dique 07
 Sin argumentos: menú a 1152 × 648 y hasta 60 FPS.
 --portatil     960 × 540 y hasta 30 FPS
 --entrenar     Entrenamiento directo

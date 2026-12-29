@@ -144,7 +144,11 @@ func shoot(id,ads):
 	s.heat = minf(6,s.heat+1)
 	var query = PhysicsRayQueryParameters3D.create(origin,origin+dir*spec.reach,1,[actors[id].get_rid()])
 	var result = get_world_3d().direct_space_state.intersect_ray(query)
-	if result.is_empty() or not result.collider.has_meta("player"): return
+	if result.is_empty(): return
+	if not result.collider.has_meta("player"):
+		if mode!="server": yard.impact(result.position,result.normal)
+		if mode in ["server","host"]: surface_hit.rpc(result.position,result.normal)
+		return
 	var target = result.collider.get_meta("player")
 	var victim = state[target]
 	if victim.hp<=0 or victim.team==s.team: return
@@ -154,3 +158,7 @@ func shoot(id,ads):
 		s.kills += 1
 		victim.dead = 1.6
 		actors[target].collision_layer = 0
+
+@rpc("authority","call_remote","unreliable")
+func surface_hit(point:Vector3,normal:Vector3):
+	if mode=="client": yard.impact(point,normal)

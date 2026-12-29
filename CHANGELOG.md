@@ -1,5 +1,13 @@
 # Historial de cambios
 
+
+## 0.3.0-dev · Visual Update
+
+- Modelos originales de operador, guantes, AR-07, P-12 y bastón.
+- Animación de piernas, balanceo, apuntado y cargador del fusil.
+- Iluminación solar, cielo, niebla, superficies y grúas de Dique 07.
+- Fogonazos, impactos, partículas y casquillos con ajustes para portátil.
+
 ## 0.2.0-dev · Combat Update
 
 - Equipos Marea y Óxido, rondas de 90 segundos y victoria a cinco.

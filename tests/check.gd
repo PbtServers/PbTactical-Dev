@@ -16,6 +16,12 @@ func run():
 	await physics_frame
 	var p = g.state[1]
 	verify(g.state.size()==5,"entrenamiento")
+	verify(g.guns[0].has_node("Magazine"),"modelo AR")
+	verify(g.actors[-1].get_meta("rig").has_node("Body"),"operador")
+	g.yard.impact(Vector3.ZERO,Vector3.UP)
+	verify(g.yard.marks.size()==1,"impacto")
+	g.yard.quality(true)
+	verify(not g.yard.sun.shadow_enabled,"perfil portátil")
 	g.commands[1] = [Vector2.ZERO,Vector2.ZERO,33,g.elapsed]
 	g.step(1,0.016)
 	verify(p.weapon==1,"pistola")

@@ -56,7 +56,7 @@ func setup(g):
 	rect(menu,0,0,474,648,INK)
 	rect(menu,62,61,44,5,MINT)
 	label(menu,62,78,380,70,"PbTactical",56)
-	label(menu,64,154,370,23,"DIQUE 07    /    COMBAT   0.2.0-dev",15,MINT)
+	label(menu,64,154,370,23,"DIQUE 07    /    VISUAL   0.3.0-dev",15,MINT)
 	button("Entrenar     /     90 segundos",214,"practice")
 	button("Crear partida LAN",275,"host")
 	label(menu,62,349,350,24,"DIRECCIÓN DEL ANFITRIÓN",13,MINT)

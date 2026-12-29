@@ -32,6 +32,7 @@ func save_settings():
 	apply_window()
 
 func apply_window():
+	yard.quality(low)
 	if DisplayServer.get_name()!="headless" and get_window().mode==Window.MODE_WINDOWED:
 		get_window().size = Vector2i(960,540) if low else Vector2i(1152,648)
 
@@ -57,7 +58,8 @@ func _ready():
 	tone = AudioStreamPlayer.new()
 	ui = preload("res://scripts/ui/hud.gd").new()
 	add_child(camera)
-	guns = [yard.rifle(camera),yard.secondary(camera,false),yard.secondary(camera,true)]
+	guns = [yard.equip(camera,"ar07"),yard.equip(camera,"p12"),yard.equip(camera,"baton")]
+	setup_flash()
 	for item in guns: item.hide()
 	gun = guns[0]
 	camera.position = Vector3(-12,6,17)
@@ -230,6 +232,8 @@ var last_shots = 0
 func _process(dt):
 	if mode=="server": return
 	gun.visible = false
+	flash.hide()
+	flame.hide()
 	if not state.has(me) or mode=="server":
 		ui.overlay.hide()
 		return
@@ -237,6 +241,7 @@ func _process(dt):
 	for id in actors:
 		if mode=="client": actors[id].position = actors[id].position.lerp(state[id].pos,1.0-exp(-38*dt))
 		actors[id].visible = id != me and state[id].hp>0
+		if actors[id].visible: yard.animate(actors[id],state[id],dt)
 	var s = state[me]
 	var spec = Arsenal.ITEMS[s.weapon]
 	if gun!=guns[s.weapon]:
@@ -247,6 +252,9 @@ func _process(dt):
 		tone.pitch_scale = [1.0,1.35,0.42][s.weapon]
 		tone.play()
 		kick = 1.0
+		if s.weapon!=2:
+			flash_time = 0.045
+			yard.eject(camera.global_transform*Vector3(.145,-.097,-.43),camera.global_basis.x)
 		aim.y = minf(1.45,aim.y+spec.kick)
 	if s.hits>last_hits: hit = 0.15
 	if s.hp<last_hp: pain = 0.3
@@ -261,11 +269,56 @@ func _process(dt):
 	var ads = s.weapon!=2 and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 	camera.fov = move_toward(camera.fov,55 if ads else 76,dt*165)
 	gun.visible = s.hp>0
-	gun.position = Vector3(0 if ads else 0.24,-0.16 if ads else -0.22,-0.52+kick*0.055)
-	gun.position.y -= draw*0.25
-	gun.rotation.x = kick*0.05-0.65*sin(PI*s.reload/maxf(0.1,spec.time))
+	zoom = move_toward(zoom,1.0 if ads else 0.0,dt*6.8)
+	var pace = minf(1,actors[me].position.distance_to(previous)/maxf(dt,0.001)/5)
+	previous = actors[me].position
+	stride += dt*pace*10
+	var bob = Vector3(sin(stride)*.009,cos(stride*2)*.007,0)*pace*(1-zoom)
+	var reload_phase = s.reload/maxf(.1,spec.time)
+	var drop = sin(PI*reload_phase)
+	var base = Vector3(.157,-.158,-.445) if s.weapon==0 else Vector3(.128,-.143,-.487)
+	var sight = Vector3(0,-.097,-.378) if s.weapon==0 else Vector3(0,-.048,-.435)
+	gun.position = base.lerp(sight,zoom)+bob+Vector3(-drop*.065,-draw*.26-drop*.04,kick*.044)
+	gun.rotation = Vector3(kick*.046+drop*.28,drop*.35,-drop*.58)
 	if s.weapon==2:
-		gun.rotation.x = 0.2-kick*1.25
-		gun.rotation.z = 0.15+kick*0.7
-		gun.position.x -= kick*0.24
+		gun.rotation = Vector3(.14-kick*1.38,0,-.23+kick*.92)
+		gun.position.x -= kick*.26
+	if s.weapon==0:
+		var mag = gun.get_node_or_null("Magazine")
+		if mag: mag.position.y = -0.29*pow(drop,4)
+	if flash_time>0 and s.weapon!=2 and gun.visible:
+		flash_time -= dt
+		flame.position = gun.transform*Vector3(0,0,-.704 if s.weapon==0 else -.229)
+		flame.scale = Vector3(1,1,randf_range(.8,1.65))
+		flame.show()
+		flash.position = flame.position+Vector3.UP*.1
+		flash.visible = not low
 	ui.refresh(s)
+
+var flash = null
+var flame
+var zoom = 0.0
+var previous = Vector3.ZERO
+var stride = 0.0
+var flash_time = 0.0
+
+func setup_flash():
+	flash = OmniLight3D.new()
+	camera.add_child(flash)
+	flash.light_color = Color("ffb55e")
+	flash.light_energy = 3
+	flash.omni_range = 2.4
+	flame = MeshInstance3D.new()
+	camera.add_child(flame)
+	var mesh = SphereMesh.new()
+	mesh.radius = .036
+	mesh.height = .18
+	flame.mesh = mesh
+	flame.rotation.x = PI/2
+	var mat = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("ffdb83")
+	flame.material_override = mat
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flash.hide()
+	flame.hide()
