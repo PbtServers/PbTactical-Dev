@@ -34,7 +34,7 @@ def texture(key, palette):
  nodes=materials[key].node_tree
  tex=nodes.nodes.new('ShaderNodeTexImage');tex.image=im
  nodes.links.new(tex.outputs['Color'],nodes.nodes.get('Principled BSDF').inputs['Base Color'])
-texture('cloth',[(43,48,44),(73,78,67),(94,97,77),(123,117,91)])
+texture('cloth',[(31,41,53),(44,58,74),(53,67,81),(64,78,89)])
 texture('vest',[(91,82,61),(100,90,68),(109,99,77),(114,104,81)])
 texture('glove',[(30,31,31),(35,37,37),(39,40,40),(44,46,46)])
 # Marcas de mecanizado y roces sobre el metal pavonado.
@@ -341,7 +341,7 @@ for i in [-1,1]:
 box((0,.176,1.017),(.091,.027,.063),'dark',.006)
 box((0,.192,1.017),(.058,.008,.037),'belt',.003)
 oval((0,0,1.175),(.427,.292,.568),'cloth')
-box((0,0,1.22),(.399,.296,.382),'vest',.042)
+box((0,0,1.22),(.388,.271,.382),'vest',.057)
 oval((0,0,.944),(.373,.278,.257),'cloth')
 box((0,0,1.015),(.392,.303,.066),'rubber',.029)
 box((0,.165,1.014),(.112,.034,.062),'steel')
@@ -351,8 +351,8 @@ for i in [-1,1]:
  box((0,.181*i,1.326),(.206,.012,.05),'team')
  box((i*.226,0,1.008),(.089,.122,.16),'belt',.018)
  for j in range(3):
-  x=(j-1)*.118;box((x,i*.19,1.15),(.107,.078,.164),'belt',.014)
-  box((x,i*.201,1.192),(.112,.084,.075),'vest',.011)
+  x=(j-1)*.118;box((x,i*.19,1.15),(.107,.078,.164),'belt',.022)
+  box((x,i*.201,1.192),(.112,.084,.075),'vest',.019)
   box((x,i*.244,1.171),(.026,.012,.067),'fold')
 # Radio, mochila y arnés
 box((0,-.207,1.225),(.33,.145,.331),'cloth',.032)
@@ -445,10 +445,41 @@ box((0,.191,1.709),(.047,.021,.054),'dark')
 box((0,.204,1.712),(.034,.009,.025),'steel')
 for k in [-1,1]:
  for z in [1.681,1.731]:rod((k*.027,.18,z),(k*.027,.196,z),.004,'steel',n=8)
+# Continuous wraparound glass and raised gasket, original coastal unit helmet.
+mat('lens','396679',.82,.15)
+mat('seal','252e33',.13,.53)
+def lens_point(j,k,depth=0):
+ t=(j/32-.5)*2
+ z=1.621+k*.034*(1-.39*abs(t)**3)+.008*t*t
+ return (.113*m.sin(t*1.29),.049+(.134+depth)*m.cos(t*1.29)+.0035*(1-k*k),z)
+vs=[lens_point(j,k/4) for j in range(33) for k in range(-4,5)]
+faces=[(9*j+k,9*j+k+1,9*j+k+10,9*j+k+9) for j in range(32) for k in range(8)]
+mesh=b.data.meshes.new("Panorama")
+mesh.from_pydata(vs,[],faces);mesh.update()
+for f in mesh.polygons:f.use_smooth=True
+obj=b.data.objects.new('Panorama',mesh);b.context.collection.objects.link(obj)
+mesh.materials.append(materials['lens']);parts[part].append(obj)
+for i in [-1,1]:
+ for j in range(32):
+  rod(lens_point(j,i),lens_point(j+1,i),.007,'seal',n=10)
+  rod(lens_point(j,i*.91,.003),lens_point(j+1,i*.91,.003),.0014,'steel',n=8)
+ j=0 if i<0 else 32
+ rod(lens_point(j,-1),lens_point(j,1),.012,'rubber')
+oval((0,.121,1.547),(.169,.117,.127),'seal')
+for j in range(6):
+ z=1.514+j*.011
+ w=.022+.016*m.sin(j*.48)
+ rod((-w,.178,z),(w,.178,z),.0035,'rubber',n=8)
 for i in [-1,1]:
  part='Head'
- box((i*.048,.143,1.635),(.098,.042,.054),'rubber',.016,(.07,-.1*i,-.37*i))
- box((i*.048,.151,1.636),(.093,.043,.046),'glass',.018,(.07,-.10*i,-.37*i))
+ center=Vector((.061*i,.125,1.545))
+ axis=Vector((.71*i,.69,-.18)).normalized()
+ for l,d,r,k in [(0,.019,.045,'rubber'),(.019,.046,.039,'gun'),(.046,.051,.041,'team'),(.051,.064,.039,'seal'),(.064,.066,.032,'rubber')]:
+  rod(center+axis*l,center+axis*d,r,k,n=32)
+ for j in range(14):
+  a=j*m.tau/14
+  off=Vector((-.69,.71*i,0))*.023*m.cos(a)+Vector((0,0,.023*m.sin(a)))
+  rod(center+axis*.066+off,center+axis*.069+off,.003,'steel',n=8)
  rod((i*.09,.13,1.636),(i*.104,.022,1.634),.009,'dark')
  rod((i*.101,.023,1.65),(i*.061,.104,1.501),.009,'belt')
  box((i*.075,.081,1.544),(.023,.026,.032),'dark',.006)
@@ -467,10 +498,6 @@ for i in [-1,1]:
  for k in range(9):
   t=k/9
   rod((i*(.119-.02*t),.057+.104*t,1.663+.026*t),(i*(.119-.02*t),.057+.104*t+.012,1.666+.026*t),.003,'rubber')
- if i==-1:
-  rod((-.144,.028,1.58),(-.13,.098,1.555),.004,'gun')
-  rod((-.13,.098,1.555),(-.034,.169,1.555),.004,'dark')
-  oval((-.028,.169,1.555),(.048,.025,.023),'rubber')
  side='L' if i<0 else 'R'
  part='Upper'+side
  a=(i*.209,0,1.35);e=(i*.254,.13,1.1);w=(-.112,.386,1.271) if i<0 else (-.024,.16,1.233)

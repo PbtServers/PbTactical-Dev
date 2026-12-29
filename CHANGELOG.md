@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.11.0-dev · Última señal
+
+- Operación individual con tres estaciones, extracción, siete guardias, tres dificultades y mejores tiempos.
+- Mapa de objetivos, aviso de dirección del daño y resumen de operación.
+- Humo e incendiaria en entrenamiento y operación. El humo interrumpe la visión y extingue fuego cercano.
+- Visor curvo y respirador, uniformes de tonos pizarra, cúpulas portuarias, marcas de rodadura, consolas y luz de atardecer.
+- Demo de 119 segundos. H repite el plano de efectos y B muestra el enlace central.
+
 ## 0.10.0-dev · Frontline Update
 
 - Pantalla de carga al inicio y menú con operador 3D, ajustes, inspección, recorrido y acceso separado a LAN.

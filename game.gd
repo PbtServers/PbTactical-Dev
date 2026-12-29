@@ -73,6 +73,7 @@ func _ready():
 		start("server")
 		return
 	settings.load("user://settings.cfg")
+	difficulty = clampi(int(settings.get_value("rele","difficulty",1)),0,2)
 	yard.set_exposure(int(settings.get_value("video","exposure_steps",0)))
 	low = settings.get_value("video","low",false)
 	Engine.max_fps = settings.get_value("video","fps",60)
@@ -109,6 +110,7 @@ func _ready():
 	show_lobby()
 	if "--join" in args: start("client")
 	elif "--practice" in args: begin_practice()
+	elif "--operation" in args: begin_operation()
 
 func shot_sound():
 	var wav = AudioStreamWAV.new()
@@ -124,6 +126,7 @@ func shot_sound():
 	wav.data = data
 	return wav
 
+var difficulty = 1
 var lobby
 var lobby_time = 0.0
 var countdown = 0.0
@@ -159,11 +162,17 @@ func close_tour():
 	launched_tour = false
 	Engine.max_fps = previous_fps
 	for item in guns: item.hide()
+	yard.sunset(false)
 	yard.sun.directional_shadow_max_distance = 54
 	yard.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	apply_window()
 	ui.show()
 	show_lobby()
+
+func begin_operation():
+	if mode!="": return
+	operation = preload("res://scripts/world/operation.gd").new()
+	begin_practice()
 
 func begin_practice():
 	if mode!="": return
@@ -175,20 +184,28 @@ func begin_practice():
 	ui.feedback_time = 0.0
 
 func resume_session():
+	yard.set_process(true)
 	paused = false
 	ui.pause_panel.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func restart_session():
+	var replay = operation!=null
 	leave()
-	begin_practice()
+	if replay: begin_operation()
+	else: begin_practice()
 
 func start(kind):
 	if mode != "": return
 	mode = kind
 	if kind == "practice":
+		kit = preload("res://scripts/world/utility.gd").new()
+		kit.low = low
+		yard.add_child(kit)
 		spawn(1)
-		for i in range(-4,0): spawn(i)
+		if operation: operation.setup(self,difficulty)
+		else:
+			for i in range(-4,0): spawn(i)
 	elif kind == "client" or kind == "host" or kind == "server":
 		var peer = ENetMultiplayerPeer.new()
 		var err
@@ -226,6 +243,14 @@ func play():
 	if mode != "server": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func leave(message=""):
+	if kit:
+		kit.queue_free()
+		kit = null
+	if operation:
+		operation.marker.queue_free()
+		operation = null
+		yard.sunset(false)
+	yard.set_process(true)
 	mode = ""
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
@@ -291,6 +316,7 @@ func _input(e):
 		elif mode != "server":
 			paused = !paused
 			ui.pause_panel.visible = paused and mode=="practice"
+			if mode=="practice": yard.set_process(not paused)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_F3:
@@ -305,6 +331,8 @@ func _input(e):
 			return
 		if paused and e.keycode == KEY_M: leave()
 		if paused or mode == "": return
+		if kit and countdown<=0 and e.keycode in [KEY_4,KEY_5] and state[me].hp>0:
+			kit.toss(camera,0 if e.keycode==KEY_4 else 1)
 		if e.keycode in [KEY_1,KEY_2,KEY_3]: slot = e.keycode-KEY_1
 		if e.keycode == KEY_R: reload_pending = true
 		if e.keycode == KEY_SPACE: jump_pending = true
@@ -328,6 +356,7 @@ func _physics_process(dt):
 			jump_pending = false
 			reload_pending = false
 			return
+	if kit: kit.advance(dt,self)
 	elapsed += dt
 	if state.has(me) and mode != "server":
 		var s = state[me]
@@ -340,7 +369,7 @@ func _physics_process(dt):
 		var flags = 0
 		if not paused:
 			vec = Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).limit_length()
-			if shot_pending or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): flags |= 1
+			if (shot_pending or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and (not kit or kit.cooldown<=.25): flags |= 1
 			if reload_pending: flags |= 2
 			if jump_pending: flags |= 4
 			if Input.is_key_pressed(KEY_SHIFT): flags |= 8
@@ -352,6 +381,12 @@ func _physics_process(dt):
 		if mode == "client": submit.rpc_id(1,vec,aim,flags,s.life)
 		else: commands[me] = [vec,aim,flags,elapsed]
 	if mode == "client": return
+	if operation:
+		for id in actors:
+			if state[1].hp<=0: break
+			step(id,dt)
+		operation.tick(self,dt,Input.is_key_pressed(KEY_E))
+		return
 	if mode == "practice":
 		if clock>0:
 			clock = maxf(0,clock-dt)
@@ -439,6 +474,10 @@ func _process(dt):
 	if s.weapon==2:
 		gun.rotation = Vector3(.14-kick*1.38,0,-.23+kick*.92)
 		gun.position.x -= kick*.26
+	if kit and kit.cooldown>.25:
+		var throwing = sin(PI*(kit.cooldown-.25)*2)
+		gun.position.y -= .19*throwing
+		gun.rotation.z -= .34*throwing
 	if s.weapon!=2:
 		preload("res://scripts/world/handling.gd").pose(gun,s.weapon,1-reload_phase,kick)
 	if flash_time>0 and s.weapon!=2 and gun.visible:

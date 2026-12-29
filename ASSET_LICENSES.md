@@ -1,6 +1,6 @@
 # Inventario de recursos
 
-## Versión 0.10.0-dev
+## Versión 0.11.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
@@ -54,3 +54,7 @@ Las bobinas, los palés y los bidones se generan con tools/dock.py. Los guantes 
 ## Frontline Update
 
 Las pantallas de carga, navegación, pausa y resultados se dibujan mediante controles de Godot en scripts/ui/boot.gd y scripts/ui/hud.gd. El menú usa el operador del proyecto y la tipografía incluida en el motor. No se han añadido recursos gráficos ni sonidos de terceros.
+
+## Última señal
+
+La visera curva, las juntas y los filtros laterales se generan con tools/models.py. Las estaciones, cúpulas, chimeneas, cables y huellas del pavimento proceden de tools/dock.py. La interfaz de misión y el plano se dibujan en scripts/ui/. El humo, las llamas y las brasas se calculan en scripts/world/utility.gd. El aviso sonoro de enlace se sintetiza en scripts/world/operation.gd. Se aplica la licencia MIT del proyecto. Las referencias visuales no se incluyen en el paquete. No se han importado personajes, texturas, logotipos, grabaciones ni mapas de otros juegos.

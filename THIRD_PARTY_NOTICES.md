@@ -4,7 +4,7 @@ El código original de PbTactical usa la [licencia MIT](LICENSE). Cada dependenc
 
 ## Godot Engine 4.5.1
 
-La versión 0.10.0-dev usa Godot estándar, su API de red ENet y componentes predeterminados del motor. El repositorio de código se distribuye sin el motor.
+La versión 0.11.0-dev usa Godot estándar, su API de red ENet y componentes predeterminados del motor. El repositorio de código se distribuye sin el motor.
 
 Al empaquetar el motor, incluye los avisos correspondientes a la versión exacta distribuida. Para el paquete portátil de Windows 0.1.0-dev:
 
@@ -15,7 +15,7 @@ Comprueba que ambos archivos estén dentro del paquete final. Actualízalos al c
 
 ## Linux x86-64
 
-El AppImage 0.10.0-dev incluye el motor y sus avisos en `usr/licenses/`. El runtime de [AppImage tipo 2](https://github.com/AppImage/type2-runtime/tree/fedfad51acc2860b2916a1eef32ba4a500ff31ef) mantiene sus propias condiciones y las de sus componentes. Usa `--licencias` para leer los avisos o `--appimage-extract` para inspeccionarlos. El icono y AppRun se conservan en `packaging/linux/`.
+El AppImage 0.11.0-dev incluye el motor y sus avisos en `usr/licenses/`. El runtime de [AppImage tipo 2](https://github.com/AppImage/type2-runtime/tree/fedfad51acc2860b2916a1eef32ba4a500ff31ef) mantiene sus propias condiciones y las de sus componentes. Usa `--licencias` para leer los avisos o `--appimage-extract` para inspeccionarlos. El icono y AppRun se conservan en `packaging/linux/`.
 
 ## Herramientas de creación
 

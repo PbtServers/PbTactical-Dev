@@ -1,16 +1,30 @@
 # PbTactical
 
-**0.10.0-dev · Frontline Update · Dique 07 · Godot 4.5.1 · MIT**
+**0.11.0-dev · Última señal · Dique 07 · Godot 4.5.1 · MIT**
 
 FPS táctico de PbtServers con entrenamiento individual y partidas por equipos en red local. El mapa, las armas y los personajes se construyen por código. El motor usa el renderizador de compatibilidad OpenGL.
 
+## Operación individual · Última señal
+
+Desde el menú, elige Operación, selecciona dificultad e inicia la incursión. Dispones de una vida. Siete guardias patrullan el recinto y reaccionan a la línea de visión. El plano indica tu posición, la dirección de la amenaza al recibir daño y el destino activo.
+
+1. Entra en el círculo del taller este y mantén E durante 1,3 segundos. Soltar la tecla o salir del círculo interrumpe el enlace.
+2. Repite en el muelle central y el taller oeste. Cada estación devuelve hasta 30 puntos de vida.
+3. Permanece dos segundos en la zona de extracción norte antes de que termine el tiempo.
+
+Exploración da 240 segundos, Normal 180 y Experto 135. El mejor tiempo de cada dificultad se guarda localmente. Esc pausa la operación. Enter permite repetir al terminar.
+
+### Equipo individual
+
+Las teclas 4 y 5 lanzan directamente humo e incendiaria, respectivamente. Hay dos unidades de cada tipo por sesión. El humo dura diez segundos, interrumpe la visión de los guardias y apaga fuego próximo. La incendiaria deja una zona de daño durante seis segundos. También puede dañarte en la operación. El entrenamiento conserva los blancos y permite practicar lanzamientos sin daño propio. La precisión del informe cuenta los ataques directos. El equipo nuevo está limitado al modo individual.
+
 ## Inicio y entrenamiento
 
-Abre el menú con `bash ./jugar.sh --portatil`. Tras cargar Dique 07, puedes elegir Entrenar, inspeccionar al operador, ver el recorrido, ajustar vídeo y ratón o acceder a la red local. Esc vuelve desde los submenús. Al abrir el recorrido desde el menú, Esc regresa a la base.
+Abre el menú con `bash ./jugar.sh --portatil`. Tras cargar Dique 07, puedes iniciar Última señal, elegir Entrenar, inspeccionar al operador, ver el recorrido, ajustar vídeo y ratón o acceder a la red local. Esc vuelve desde los submenús. Al abrir el recorrido desde el menú, Esc regresa a la base.
 
 El entrenamiento incluye una cuenta atrás de tres segundos antes de los 90 segundos de práctica. Esc congela el reloj y los objetivos. Puedes reanudar, reiniciar o volver al menú. Al finalizar se muestran bajas, impactos, ataques, porcentaje de acierto y récord local. Enter repite la sesión.
 
-El lanzador acepta los motores de las versiones 0.8 y 0.9 en sus carpetas originales si no está instalado el AppImage 0.10. En ese caso usa siempre los archivos del repositorio local.
+El lanzador acepta los motores de las versiones 0.8, 0.9 y 0.10 en sus carpetas originales si no está instalado el AppImage 0.11. En ese caso usa siempre los archivos del repositorio local.
 
 ## Iluminación y exposición
 
@@ -42,7 +56,8 @@ Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo direc
 
 | Opción del lanzador | Función |
 | --- | --- |
-| `--demo` | Recorrido gráfico automático de 98 s en bucle sin partida ni red |
+| `--operacion` | Misión individual con la última dificultad guardada |
+| `--demo` | Recorrido gráfico automático de 119 s en bucle sin partida ni red |
 | Sin opciones | Menú con los ajustes guardados |
 | `--portatil` | Perfil de bajo consumo |
 | `--entrenar` | Entrenamiento de 90 segundos, cuatro blancos y récord local |
@@ -52,7 +67,7 @@ Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo direc
 
 ## Windows y desarrollo
 
-Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.10.0-dev.
+Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.11.0-dev.
 
 ## Red local
 
@@ -99,7 +114,7 @@ El código y los recursos originales generados por este proyecto se distribuyen 
 - [Identidad y marcas](TRADEMARKS.md)
 - [Historial de cambios](CHANGELOG.md)
 
-## Gráficos de la versión 0.10
+## Gráficos de la versión 0.11
 
 El perfil normal activa sombras solares, MSAA 2×, casquillos y luz de fogonazo. El perfil portátil mantiene los modelos, la animación, las marcas de impacto y la atmósfera con menos partículas. El botón de resolución del menú alterna ambos perfiles. El visor del fusil se alinea al mantener pulsado el botón derecho.
 
@@ -113,6 +128,6 @@ Tras cambiar recursos, revisa [ASSET_LICENSES.md](ASSET_LICENSES.md) y ejecuta `
 
 ## Demo gráfica
 
-Ejecuta `bash ./jugar.sh --demo` o usa `--demo` directamente con el AppImage. Los catorce planos muestran la marcha del operador, la zona de carga, el horizonte, un primer plano del operador, el interior de un taller, los guantes en movimiento, el puerto ampliado, la carretilla con el operador, el agarre y la recarga, el fusil en primera persona, el muelle, el equipo del personaje, la pistola y el pavimento húmedo. Pulsa **M** para ver la marcha, **T** para volver al taller, **G** para repetir la recarga del fusil y **C** para alternar velocidad normal y cámara lenta (¼). Las flechas saltan de plano, Espacio pausa, la tecla punto avanza un fotograma y deja la demo en pausa, F11 alterna pantalla completa y Esc cierra. La demo usa una ventana de 960 × 540 con un límite de 24 FPS y sin MSAA. Conserva sombras solares y una sonda de reflexión estática. Los reflejos representan el entorno fijo, no los jugadores en movimiento. El rendimiento depende de la GPU.
+Ejecuta `bash ./jugar.sh --demo` o usa `--demo` directamente con el AppImage. La demo abre con humo y fuego. Pulsa **H** para repetir ese plano o **B** para ver la estación central al atardecer. Los diecisiete planos muestran la marcha del operador, la zona de carga, el horizonte, un primer plano del operador, el interior de un taller, los guantes en movimiento, el puerto ampliado, la carretilla con el operador, el agarre y la recarga, el fusil en primera persona, el muelle, el equipo del personaje, la pistola y el pavimento húmedo. Pulsa **M** para ver la marcha, **T** para volver al taller, **G** para repetir la recarga del fusil y **C** para alternar velocidad normal y cámara lenta (¼). Las flechas saltan de plano, Espacio pausa, la tecla punto avanza un fotograma y deja la demo en pausa, F11 alterna pantalla completa y Esc cierra. La demo usa una ventana de 960 × 540 con un límite de 24 FPS y sin MSAA. Conserva sombras solares y una sonda de reflexión estática. Los reflejos representan el entorno fijo, no los jugadores en movimiento. El rendimiento depende de la GPU.
 
 La textura `art/clouds.png` se regenera con `blender -b -t 4 -P tools/clouds.py`. El escenario `art/dock.glb` se regenera por separado con `blender -b -t 4 -P tools/dock.py`. El script sobrescribe el mapa y las colisiones de los talleres en `scripts/world/halls.json`. El cliente y el servidor leen el mismo archivo desde `scripts/world/yard.gd`.

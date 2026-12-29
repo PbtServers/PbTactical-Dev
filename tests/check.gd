@@ -152,6 +152,61 @@ func run():
 	g.step(1,0.01)
 	verify(p.ammo==11,"cargador independiente")
 	g.leave()
+	g.begin_operation()
+	var op = g.operation
+	verify(op!=null and g.state.size()==8 and g.yard.dusk,"operación preparada")
+	g.countdown = 0.0
+	for i in 4:
+		var origin = g.state[1].pos if i==0 else op.POINTS[i-1]
+		var path = op.grid.get_id_path(op.cell(origin),op.cell(op.POINTS[i]))
+		verify(path.size()>1,"ruta de misión %d" % i)
+	for guard_pos in op.GUARDS:
+		verify(not op.grid.is_point_solid(op.cell(guard_pos)),"inicio de guardia")
+	var start = Vector3(0,0,26)
+	var end = Vector3(0,0,20)
+	g.actors[1].position = start
+	g.actors[-1].position = end
+	g.state[1].pos = start
+	g.state[-1].pos = end
+	await physics_frame
+	verify(op.visible_to(g,-1),"línea de visión abierta")
+	g.kit.burst(Vector3(0,0,23),0)
+	g.kit.advance(.6)
+	verify(not op.visible_to(g,-1),"humo corta la visión")
+	g.kit.advance(10)
+	verify(op.visible_to(g,-1),"disipación del humo")
+	g.kit.burst(start,1)
+	var hp = g.state[1].hp
+	g.kit.advance(.3,g)
+	verify(g.state[1].hp<hp,"daño de zona")
+	g.kit.burst(start,0)
+	verify(g.kit.fields.size()==1 and g.kit.fields[0].kind==0,"extinción")
+	g.kit.advance(11)
+	g.kit.toss(g.camera,0)
+	g.kit.toss(g.camera,1)
+	verify(g.kit.charges==[1,2],"consumo y enfriamiento")
+	for t in 140: g.kit.advance(1.0/60,g)
+	verify(g.kit.fields.size()==1 and g.kit.airborne.is_empty(),"lanzamiento y contacto")
+	g.state[1].pos = op.POINTS[0]
+	op.tick(g,.5,true)
+	op.tick(g,.2,false)
+	verify(op.stage==0 and op.hold==0,"interacción interrumpida")
+	op.time_best = .01
+	for i in 4:
+		g.state[1].pos = op.POINTS[i]
+		op.tick(g,2.1,i<3)
+		verify(op.stage==i+1,"avance de estación")
+	verify(g.ui.results.visible and op.result=="Extracción completa","victoria")
+	g.restart_session()
+	g.operation.tick(g,999,false)
+	verify(g.operation.result=="Tiempo agotado","derrota por tiempo")
+	g.restart_session()
+	g.state[1].hp = 0
+	g.operation.tick(g,.02,false)
+	verify(g.operation.result=="Has caído","derrota por salud")
+	g.leave()
+	await process_frame
+	verify(not g.yard.dusk and g.operation==null and g.kit==null,"restauración del menú")
 	g.mode = "host"
 	for id in range(1,11): g.spawn(id)
 	var r = g.rounds

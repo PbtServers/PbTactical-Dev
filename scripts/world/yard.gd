@@ -63,6 +63,9 @@ func _ready():
 		var p = entry[0]
 		var size = entry[1]
 		collision(Vector3(p[0],p[1],p[2]),Vector3(size[0],size[1],size[2]),false,entry[2])
+	collision(Vector3(4,.86,3.65),Vector3(.84,1.72,.35),false,"metal")
+	for direction in [-1,1]:
+		collision(Vector3(12.49*direction,1.32,13.59*direction),Vector3(.38,.84,.84),false,"metal")
 	collision(Vector3(0,-.5,0),Vector3(54,1,64),false,"pavement")
 	for side in [-1,1]:
 		for p in [Vector2(18,1.45),Vector2(-8,16)]:
@@ -294,6 +297,24 @@ func finish_surfaces():
 				mat.uv1_scale = Vector3.ONE*.48
 			if mat.normal_texture: weather.append(mat)
 
+var dusk = false
+
+func sunset(enabled):
+	if dusk==enabled: return
+	dusk = enabled
+	sun.rotation_degrees = Vector3(-16,128,0) if enabled else Vector3(-26,164,0)
+	sun.light_energy = 1.48 if enabled else 1.77
+	sun.light_color = Color("ffc08a") if enabled else Color("ffdfab")
+	var sky = environment.sky.sky_material
+	sky.sky_top_color = Color("385478") if enabled else Color("2665a4")
+	sky.sky_horizon_color = Color("efb598") if enabled else Color("cdd5da")
+	environment.fog_light_color = Color("d2a994") if enabled else Color("e7e1d7")
+	environment.fog_density = .006 if enabled else .004
+	environment.ambient_light_energy = .84 if enabled else .74
+	for bulb in work_lights: bulb.light_energy = 2.23 if enabled else 1.85
+	if not light_mode:
+		probe.intensity = .57 if enabled else .72
+
 func quality(low):
 	light_mode = low
 	if dedicated: return
@@ -301,6 +322,7 @@ func quality(low):
 	contacts.visible = not low
 	for bulb in work_lights: bulb.visible = not low
 	probe.visible = not low
+	probe.intensity = .57 if dusk else .72
 	for mat in weather: mat.normal_enabled = not low
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
 

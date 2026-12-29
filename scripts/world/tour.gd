@@ -1,8 +1,8 @@
 extends Node
 
 const SECONDS = 7.0
-const COUNT = 14
-var index = 12
+const COUNT = 17
+var index = 16
 var time = 0.0
 var frozen = false
 var slow = false
@@ -13,6 +13,8 @@ var cast = []
 var status = {"angle":Vector2.ZERO,"reload":0.0,"life":1,"shots":0,"weapon":0}
 var fade
 var old_mouse
+var kit
+var last_index = -1
 var owner_game
 
 func setup(game):
@@ -58,8 +60,8 @@ func _input(e):
 			KEY_PERIOD:
 				frozen = true
 				advance(1.0/24.0)
-			KEY_T,KEY_G,KEY_M:
-				index = {KEY_T:8,KEY_G:9,KEY_M:12}[e.keycode]
+			KEY_T,KEY_G,KEY_M,KEY_B,KEY_H:
+				index = {KEY_T:8,KEY_G:9,KEY_M:12,KEY_B:14,KEY_H:16}[e.keycode]
 				time = .48
 				frozen = false
 				show_frame(.04)
@@ -89,6 +91,18 @@ func frame_camera(pos,target,fov):
 	camera.fov = fov
 
 func show_frame(dt):
+	if index!=last_index:
+		if kit: kit.queue_free()
+		kit = null
+		if index==16:
+			kit = preload("res://scripts/world/utility.gd").new()
+			kit.low = owner_game.low
+			add_child(kit)
+			kit.burst(Vector3(.56,0,4.27),0)
+			kit.burst(Vector3(4.1,0,6.1),1)
+		last_index = index
+	if kit: kit.advance(dt)
+	yard.sunset(index>=14)
 	var t = smoothstep(0.0,SECONDS,time)
 	fade.color.a = 1.0-smoothstep(0.0,.38,minf(time,SECONDS-time))
 	for weapon in guns: weapon.hide()
@@ -157,5 +171,11 @@ func show_frame(dt):
 			frame_camera(lead.position+Vector3(.98+.18*t,1.11,-2.92+.48*t),lead.position+Vector3(0,.92,0),46)
 		13:
 			frame_camera(Vector3(16.95+3.16*t,1.22+.56*t,5.32),Vector3(19,1.08,1.44),54)
+		14:
+			frame_camera(Vector3(2.26+2.35*t,1.24+.32*t,6.45-1.42*t),Vector3(4,1.35,3.64),51)
+		15:
+			frame_camera(Vector3(6-t*12,6.5+3*t,-21),Vector3(0,4,14),64)
+		16:
+			frame_camera(Vector3(6.7-3*t,1.56,11.38),Vector3(2.62,1.04,4.77),57)
 	for actor in cast:
 		if actor.visible: yard.animate(actor,status,dt)

@@ -10,6 +10,8 @@ var actors = {}
 var state = {}
 var commands = {}
 var mode = ""
+var kit
+var operation
 
 var clock = 90.0
 var elapsed = 0.0
@@ -93,6 +95,11 @@ func snapshot(data:Dictionary, remaining:float,phase:String,points:Array,winner:
 func step(id,dt):
 	var s = state[id]
 	var b = actors[id]
+	if operation:
+		if s.hp<=0: return
+		if id<0:
+			operation.think(self,id,dt)
+			return
 	if s.hp <= 0:
 		if mode!="practice": return
 		s.dead -= dt
@@ -154,7 +161,12 @@ func shoot(id,ads):
 	var victim = state[target]
 	if victim.hp<=0 or victim.team==s.team: return
 	s.hits += 1
-	victim.hp = maxi(0,victim.hp-(spec.head if result.position.y-victim.pos.y>=1.5 else spec.damage))
+	var amount = spec.head if result.position.y-victim.pos.y>=1.5 else spec.damage
+	if operation and id<0:
+		amount = [6,10,15][operation.level]
+		operation.warning = .68
+		operation.source = s.pos
+	victim.hp = maxi(0,victim.hp-amount)
 	if victim.hp == 0:
 		s.kills += 1
 		victim.dead = 1.6

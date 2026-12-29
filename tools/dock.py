@@ -429,6 +429,91 @@ for s in [-1,1]:
  cable_pad(-8*s,-16*s)
  drums(-10*s,-16*s)
 
+# Weatherproof relay consoles, service markings and floodlight housings
+material('panel','273337',.48,.5)
+material('signal','7be6d6',0,.44)
+led=mats['signal'].node_tree.nodes.get('Principled BSDF')
+led.inputs['Emission Color'].default_value=(.09,.64,.53,1)
+led.inputs['Emission Strength'].default_value=1.45
+def console(x,y,angle):
+ c=m.cos(angle);s=m.sin(angle)
+ def point(u,v,w):return (x+c*u-s*v,y+s*u+c*v,w)
+ def panel(k,u,v,z,w,d,h):
+  slab(k,*point(u,v,z),*( (d,w) if abs(s)>.5 else (w,d) ),h,.004)
+ def wire(k,a,d,r):pipe(k,point(*a),point(*d),r,10)
+ panel('panel',0,0,1.31,.84,.29,.8)
+ panel('zinc',0,.154,1.31,.78,.024,.72)
+ panel('iron',0,.179,1.31,.748,.028,.681)
+ panel('tire',-.075,.197,1.392,.501,.04,.341)
+ panel('enamel',-.075,.219,1.392,.472,.009,.311)
+ for j in range(13):
+  panel('signal',-.279+j*.034,.227,1.4,.015,.006,.02+abs(m.sin(j*.73))**4*.183)
+ for j in range(4):
+  panel('zinc',.26,.209,1.232+.09*j,.129,.026,.057)
+  panel('signal' if j==3 else 'tire',.26,.231,1.232+.09*j,.097,.012,.026)
+ for j in range(9):panel('tire',-.28+.032*j,.21,1.09,.012,.021,.082)
+ for j in range(3):wire(['red','gold','signal'][j],(.104+.078*j,.193,1.092),(.104+.078*j,.237,1.092),.023)
+ panel('roof',0,.081,1.74,.932,.516,.055)
+ for i in [-1,1]:
+  panel('gold',.398*i,.159,1.31,.027,.02,.735)
+  for z in [1.01,1.61]:wire('zinc',(.342*i,.18,z),(.342*i,.206,z),.014)
+  wire('rubber',(.312*i,0,1.67),(.312*i,0,1.87),.038)
+  wire('iron',(.312*i,0,1.87),(.312*i,0,2.411),.013)
+for s in [-1,1]:console(12.49*s,-13.59*s,s*m.pi/2)
+console(4,-3.65,m.pi)
+slab('panel',4,-3.65,.46,.59,.276,.92,.012)
+for side in [-1,1]:
+ for z in range(4):slab('gold',4+side*.24,-3.79,.16+z*.2,.04,.018,.14)
+ for j in range(5):
+  y=-24+j*12
+  slab('iron',26.19*side,y,5.56,.54,1.48,.32,.021)
+  slab('lamp',25.91*side,y,5.53,.042,1.31,.21)
+  for a in range(7):slab('panel',25.88*side,y-.6+a*.2,5.55,.026,.025,.27)
+ for j in range(6):
+  x=side*23.49;y=j*9-22.5
+  slab('tar',x,y,.013,.46,2.43,.017)
+  for n in range(25):slab('iron',x,y-1.17+n*.097,.025,.45,.048,.011)
+ for i in range(3):slab('stripe',side*.55,27.5+i*.38,.016,.69,.14,.006)
+for j in range(64):
+ a=m.tau*j/64;d=a+.087
+ geo('gold',[(r*m.cos(t),27.5+r*m.sin(t),.018) for r,t in [(2.4,a),(2.58,a),(2.58,d),(2.4,d)]],[(0,1,2,3)])
+
+# Harbour storage domes, maintenance paths, vent stacks and suspended lines.
+for side in [-1,1]:
+ for j in range(2):
+  x=side*(15+11*j);y=side*42;h=13-3*j
+  pipe('concrete',(x,y,0),(x,y,h-4),4.41,48)
+  pipe('roof',(x,y,h-4),(x,y,h),4.14,48)
+  for n in range(28):
+   a=n*m.tau/28;c=(n+1)*m.tau/28
+   def dome(t,v):return (x+4.14*m.cos(t)*m.cos(v),y+4.14*m.sin(t)*m.cos(v),h+4.14*m.sin(v))
+   for q in range(10):
+    v=q*m.pi/20;w=v+m.pi/20
+    geo('silo',[dome(a,v),dome(c,v),dome(c,w),dome(a,w)],[(0,1,2,3)])
+    if n%2==0:pipe('iron',dome(a,v),dome(a,w),.057,7)
+   u=x+4.55*m.cos(a);v=y+4.55*m.sin(a)
+   pipe('iron',(u,v,h-.27),(u,v,h+.71),.038)
+   for e in [h+.2,h+.71]:pipe('gold',(u,v,e),(x+4.55*m.cos(c),y+4.55*m.sin(c),e),.037)
+  pipe('iron',(x,y,h-.44),(x,y,h-.26),4.59,48)
+  pipe('zinc',(x,y,h+4),(x,y,h+4.76),.67,22)
+  for k in range(3):
+   u=x+side*(4.71+.28*k)
+   pipe('zinc',(u,y,0),(u,y,h-1),.114,14)
+   pipe('zinc',(u,y,h-1),(x,y,h-1),.114,14)
+ for j in range(3):
+  x=side*(-4-j*2.7);y=side*46
+  pipe('iron',(x,y,0),(x,y,21-j*1.8),.64,24)
+  for k in range(5):
+   h=21-j*1.8-k*1.12
+   pipe('silo' if k%2 else 'rust',(x,y,h-1.11),(x,y,h),.661,24)
+ for x in [-23,0,23]:
+  pipe('iron',(x,side*31.7,5.8),(x,side*31.7,10),.119,12)
+  slab('iron',x,side*31.7,9.76,.15,2.1,.15)
+ for offset in [-.8,0,.8]:
+  for i in [-1,1]:
+   def curve(t):return (23*i*t,31.7*side+offset,9.84-(1.4+offset*.32)*4*t*(1-t))
+   for j in range(24):pipe('tar',curve(j/24),curve((j+1)/24),.029,6)
+
 for (key,r),(v,f,smooth) in batches.items():
  mesh=b.data.meshes.new(key);mesh.from_pydata(v,[],f);mesh.update()
  for poly,sm in zip(mesh.polygons,smooth):poly.use_smooth=sm
@@ -461,7 +546,14 @@ def texture(name,channels,target,key='asphalt'):
  if target=='Normal':
   norm=nodes.nodes.new('ShaderNodeNormalMap');nodes.links.new(tex.outputs['Color'],norm.inputs['Color']);nodes.links.new(norm.outputs[0],pin)
  else:nodes.links.new(tex.outputs['Color'],pin)
-v=.422+.04*base+.078*grain-seam-.155*wet
+# Fine tyre scuffing and mottled aggregate in the dry areas.
+rows,cols=np.mgrid[0:size,0:size]
+arc=np.sqrt((cols-431)**2+(rows-549)**2)
+scuff=np.zeros_like(wet)
+for radius in [241,375]:
+ scuff+=np.clip(1-abs(arc-radius)/13,0,1)*np.clip((rows-210)/75,0,1)*np.clip((874-rows)/65,0,1)
+scuff*=.058+.016*np.cos(arc*1.6)+.02*field(63)
+v=.422-scuff*(1-wet)+.04*base+.078*grain-seam-.155*wet
 texture('Deck',[v,v*.99,v*.95],'Base Color')
 r=.9-.65*wet+.06*height
 texture('Water',[r,r,r],'Roughness')
