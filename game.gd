@@ -50,7 +50,12 @@ func change_exposure(key):
 	exposure_tween.tween_property(exposure_label,"modulate:a",0.0,.22)
 
 
+var harbour
+var ambience = true
+
 func save_settings():
+	settings.set_value("sound","harbour",ambience)
+	harbour.stream_paused = not ambience
 	settings.set_value("video","low",low)
 	settings.set_value("video","fps",Engine.max_fps)
 	settings.set_value("video","sense",sensitivity)
@@ -73,6 +78,10 @@ func _ready():
 		start("server")
 		return
 	settings.load("user://settings.cfg")
+	ambience = settings.get_value("sound","harbour",true)
+	harbour = preload("res://scripts/world/harbour_audio.gd").new()
+	add_child(harbour)
+	harbour.stream_paused = not ambience
 	difficulty = clampi(int(settings.get_value("rele","difficulty",1)),0,2)
 	yard.set_exposure(int(settings.get_value("video","exposure_steps",0)))
 	low = settings.get_value("video","low",false)
@@ -331,8 +340,8 @@ func _input(e):
 			return
 		if paused and e.keycode == KEY_M: leave()
 		if paused or mode == "": return
-		if kit and countdown<=0 and e.keycode in [KEY_4,KEY_5] and state[me].hp>0:
-			kit.toss(camera,0 if e.keycode==KEY_4 else 1)
+		if kit and countdown<=0 and e.keycode in [KEY_4,KEY_5,KEY_6,KEY_7] and state[me].hp>0 and state[me].reload<=0:
+			kit.toss(camera,e.keycode-KEY_4)
 		if e.keycode in [KEY_1,KEY_2,KEY_3]: slot = e.keycode-KEY_1
 		if e.keycode == KEY_R: reload_pending = true
 		if e.keycode == KEY_SPACE: jump_pending = true
@@ -440,6 +449,7 @@ func _process(dt):
 		draw = 1.0
 	draw = maxf(0,draw-dt*4.5)
 	if last_shots<s.shots:
+		if operation and s.weapon!=2: operation.investigate(self,s.pos,16)
 		tone.pitch_scale = [1.0,1.35,0.42][s.weapon]
 		tone.play()
 		kick = 1.0
@@ -474,9 +484,14 @@ func _process(dt):
 	if s.weapon==2:
 		gun.rotation = Vector3(.14-kick*1.38,0,-.23+kick*.92)
 		gun.position.x -= kick*.26
+	var equip = smoothstep(0,1,draw)
+	gun.rotation.z -= equip*.43
+	gun.rotation.x += equip*.21
+	gun.position.x += equip*.066
 	if kit and kit.cooldown>.25:
 		var throwing = sin(PI*(kit.cooldown-.25)*2)
-		gun.position.y -= .19*throwing
+		gun.position += Vector3(.088,-.21,.04)*throwing
+		gun.rotation.x += .3*throwing
 		gun.rotation.z -= .34*throwing
 	if s.weapon!=2:
 		preload("res://scripts/world/handling.gd").pose(gun,s.weapon,1-reload_phase,kick)

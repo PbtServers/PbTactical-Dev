@@ -268,16 +268,24 @@ func finish_surfaces():
 	img = Image.create_from_data(256,256,false,Image.FORMAT_L8,values)
 	img.generate_mipmaps()
 	var grain = ImageTexture.create_from_image(img)
-	var normal = noise.get_seamless_image(256,256)
+	# Keep fine aggregate separate from the broader weathering on steel.
+	noise.frequency = .16
+	var normal = noise.get_seamless_image(512,512)
 	normal.bump_map_to_normal_map(1.2)
 	normal.generate_mipmaps()
 	var relief = ImageTexture.create_from_image(normal)
+	noise.frequency = .027
+	noise.fractal_octaves = 3
+	var patina = noise.get_seamless_image(256,256)
+	patina.bump_map_to_normal_map(.74)
+	patina.generate_mipmaps()
+	var steel = ImageTexture.create_from_image(patina)
 	for piece in dock.find_children("*","MeshInstance3D",true,false):
 		for idx in piece.mesh.get_surface_count():
 			var mat = piece.mesh.surface_get_material(idx)
 			if not mat: continue
 			if mat.resource_name in ["concrete","wall","rust","teal","iron","roof","silo","tile","enamel"]:
-				mat.normal_texture = relief
+				mat.normal_texture = relief if mat.resource_name in ["concrete","wall","tile"] else steel
 				mat.normal_scale = .68 if mat.resource_name in ["concrete","wall"] else .14
 				mat.roughness_texture = grain
 				mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED

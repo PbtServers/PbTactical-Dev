@@ -62,6 +62,8 @@ func run():
 	for i in 3:
 		g.display_state.weapon = i
 		g._process(.016)
+		for j in 3:
+			for hand in rig.gloves[j]: verify(hand.visible==(i==j),"guante correcto")
 		for j in 3: verify(rig.items[j].visible==(i==j),"arma visible")
 	actor.position.x += .2
 	g._process(.05)
@@ -118,6 +120,14 @@ func run():
 		verify(not roof.is_empty() and absf(roof.position.y-3.7)<.02,"techo")
 	for weapon in 2:
 		var gun = g.guns[weapon]
+		for frame in 61:
+			handling.pose(gun,weapon,frame/60.0)
+			for i in 5:
+				var hinge = Vector3(.024,-.059,-.203-i*.025) if weapon==0 else Vector3(-.014,-.105-i*.019,-.002)
+				if i==4: hinge = Vector3(-.053,.011,-.212) if weapon==0 else Vector3(-.055,-.068,.028)
+				var knuckle = gun.get_node("Digit"+str(i)).transform*hinge
+				var tip = gun.get_node("Tip"+str(i)).transform*hinge
+				verify(knuckle.distance_to(tip)<.00001,"articulación continua")
 		handling.pose(gun,weapon,.15)
 		for i in 5:
 			verify(not gun.get_node("Tip"+str(i)).basis.is_equal_approx(gun.get_node("Digit"+str(i)).basis),"flexión de la punta")
@@ -175,6 +185,12 @@ func run():
 	verify(not op.visible_to(g,-1),"humo corta la visión")
 	g.kit.advance(10)
 	verify(op.visible_to(g,-1),"disipación del humo")
+	g.kit.burst(Vector3(0,0,22),3,g)
+	verify(op.minds[-1].blind>0,"cegadora sobre guardia")
+	op.think(g,-1,.05)
+	verify(not op.minds[-1].seen and op.minds[-1].lock==0,"pérdida de puntería")
+	g.kit.burst(Vector3(0,0,18),2,g)
+	verify(g.state[-1].hp<100 and g.state[1].hp==100,"fragmentación y radio")
 	g.kit.burst(start,1)
 	var hp = g.state[1].hp
 	g.kit.advance(.3,g)
@@ -184,7 +200,7 @@ func run():
 	g.kit.advance(11)
 	g.kit.toss(g.camera,0)
 	g.kit.toss(g.camera,1)
-	verify(g.kit.charges==[1,2],"consumo y enfriamiento")
+	verify(g.kit.charges==[1,2,1,1],"consumo y enfriamiento")
 	for t in 140: g.kit.advance(1.0/60,g)
 	verify(g.kit.fields.size()==1 and g.kit.airborne.is_empty(),"lanzamiento y contacto")
 	g.state[1].pos = op.POINTS[0]

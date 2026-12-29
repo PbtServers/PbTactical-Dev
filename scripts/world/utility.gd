@@ -1,6 +1,8 @@
 extends Node3D
 # Local-only visual and gameplay effects. Volumes are independent of frame rate.
-var charges = [2,2]
+var charges = [2,2,1,1]
+var dazzle = 0.0
+var bursts = []
 var airborne = []
 var fields = []
 var cooldown = 0.0
@@ -39,14 +41,33 @@ func toss(camera,kind):
 	shape.height = .16
 	obj.mesh = shape
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color("5999ae" if kind==0 else "cc6336")
+	mat.albedo_color = Color(["5999ae","cc6336","848943","c5dbed"][kind])
 	mat.metallic = .5
 	obj.material_override = mat
 	add_child(obj)
-	obj.position = camera.global_position
+	obj.position = camera.global_transform*Vector3(-.14,-.17,-.37)
+	var launch = PhysicsRayQueryParameters3D.create(camera.global_position,obj.position,1)
+	if not get_world_3d().direct_space_state.intersect_ray(launch).is_empty(): obj.position = camera.global_position
 	airborne.append([obj,-camera.global_basis.z*12+Vector3.UP*2.7,kind,0.0])
 
-func burst(pos,kind):
+func burst(pos,kind,game=null):
+	if game and game.operation: game.operation.investigate(game,pos,19 if kind>=2 else 8)
+	if kind>=2:
+		var center = pos+Vector3.UP*.34
+		var root = Node3D.new()
+		add_child(root)
+		root.position = center
+		for j in (7 if low else 14):
+			var sprite = Sprite3D.new()
+			sprite.texture = sprites[0]
+			sprite.shaded = false
+			sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			sprite.layers = 2
+			root.add_child(sprite)
+		bursts.append({"node":root,"kind":kind,"age":0.0})
+		if game: blast(game,center,kind)
+		return
 	for i in range(fields.size()-1,-1,-1):
 		var other = fields[i]
 		if other.kind==kind or other.node.position.distance_to(pos)>3.1: continue
@@ -107,6 +128,21 @@ func blocks(a,b):
 
 func advance(dt,game=null):
 	cooldown = maxf(0,cooldown-dt)
+	dazzle = maxf(0,dazzle-dt)
+	for b in bursts.duplicate():
+		b.age += dt
+		var t = minf(1,b.age/(.85 if b.kind==2 else .39))
+		if t>=1:
+			b.node.queue_free()
+			bursts.erase(b)
+			continue
+		for j in b.node.get_child_count():
+			var sprite = b.node.get_child(j)
+			var radius = sqrt(t)*(.55+.35*(j%5))
+			sprite.position = Vector3(sin(2.4*j)*radius,t*(.32+j%3),cos(2.4*j)*radius)
+			sprite.pixel_size = .008+.013*t
+			sprite.modulate = Color("fff0d9").lerp(Color("776856"),minf(1,t*5)) if b.kind==2 else Color("deefff")
+			sprite.modulate.a = .92*(1-t)*(1-t)
 	for i in range(airborne.size()-1,-1,-1):
 		var shot = airborne[i]
 		var obj = shot[0]
@@ -124,7 +160,7 @@ func advance(dt,game=null):
 		if not hit.is_empty(): landing = hit.position+hit.normal*.09
 		var floor_hit = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(landing,landing-Vector3.UP*9,1))
 		if not floor_hit.is_empty(): landing = floor_hit.position
-		burst(landing,shot[2])
+		burst(landing,shot[2],game)
 		obj.queue_free()
 		airborne.remove_at(i)
 	for n in range(fields.size()-1,-1,-1):
@@ -165,8 +201,36 @@ func burn(game,pos):
 		var ray = PhysicsRayQueryParameters3D.create(pos+Vector3.UP*.38,s.pos+Vector3.UP*.65,1)
 		var hit = get_world_3d().direct_space_state.intersect_ray(ray)
 		if not hit.is_empty() and hit.collider!=game.actors[id]: continue
-		s.hp = maxi(0,s.hp-(7 if id==1 else 17))
-		if s.hp==0:
-			s.dead = 1.6
-			game.actors[id].collision_layer = 0
-			if id!=1: game.state[1].kills += 1
+		damage(game,id,7 if id==1 else 17)
+
+func blast(game,center,kind):
+	for id in game.state:
+		var s = game.state[id]
+		var eye = s.pos+Vector3.UP*(1.48 if kind==3 else .88)
+		var dist = center.distance_to(eye)
+		var radius = 6.0 if kind==2 else 13.0
+		if s.hp<=0 or dist>=radius: continue
+		var ray = PhysicsRayQueryParameters3D.create(center,eye,1)
+		ray.exclude = [game.actors[id].get_rid()]
+		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): continue
+		var strength = 1.0-dist/radius
+		if kind==2:
+			if id!=1 or game.operation: damage(game,id,ceili(130*strength))
+		elif not blocks(center,eye):
+			var forward = -game.camera.global_basis.z if id==1 else -game.actors[id].global_basis.z
+			var facing = smoothstep(-.25,.78,forward.dot(eye.direction_to(center)))
+			if id==1:
+				dazzle = maxf(dazzle,1.42*strength*facing)
+			elif game.operation and game.operation.minds.has(id):
+				var m = game.operation.minds[id]
+				m.blind = maxf(m.blind,strength*(.75+2.55*facing))
+				m.lock = 0.0
+				m.seen = false
+
+func damage(game,id,amount):
+	var s = game.state[id]
+	s.hp = maxi(0,s.hp-amount)
+	if s.hp==0:
+		s.dead = 1.6
+		game.actors[id].collision_layer = 0
+		if id!=1: game.state[1].kills += 1

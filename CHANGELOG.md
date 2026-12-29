@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.12.0-dev · Marea
+
+- Guantes con articulaciones cerradas, apertura corregida en la pistola y agarres específicos para las tres armas. Ajuste de los codos y las muñecas en tercera persona.
+- Transiciones de menú, plano de preparación y equipo antes de iniciar la misión. Animaciones de cambio y lanzamiento.
+- Fragmentación y cegadora en solitario. Los guardias investigan sonidos, pierden la puntería y se apartan del fuego.
+- Relieve diferenciado en hormigón y metal con el perfil normal. Ambiente del puerto configurable. Acceso directo a la pistola en el recorrido con P.
+
 ## 0.11.0-dev · Última señal
 
 - Operación individual con tres estaciones, extracción, siete guardias, tres dificultades y mejores tiempos.

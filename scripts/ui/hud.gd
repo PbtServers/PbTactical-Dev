@@ -89,7 +89,17 @@ func section(key,title):
 	label(p,63,181,390,34,title,15,MINT)
 	return p
 
+var transition
+var ambient_button
+
 func navigate(key):
+	if transition: transition.kill()
+	var panel = pages[key]
+	panel.modulate.a = .15
+	panel.position.x = -14
+	transition = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	transition.tween_property(panel,"modulate:a",1.0,.2)
+	transition.tween_property(panel,"position:x",0.0,.24)
 	page = key
 	for k in pages: pages[k].visible = k==key
 	if focus_buttons.has(key) and menu.visible: focus_buttons[key].grab_focus()
@@ -121,6 +131,22 @@ func level_text():
 
 func briefing():
 	var brief = section("brief","OPERACIÓN    /    ÚLTIMA SEÑAL")
+	rect(brief,552,65,544,500,INK)
+	rect(brief,552,65,544,3,MINT)
+	label(brief,583,85,470,34,"DIQUE 07     /     PLAN DE INCURSIÓN",19,MINT)
+	var plan = preload("res://scripts/ui/radar.gd").new()
+	plan.planning = true
+	brief.add_child(plan)
+	plan.position = Vector2(582,139)
+	plan.scale = Vector2.ONE*1.52
+	plan.setup(game)
+	var op = preload("res://scripts/world/operation.gd")
+	for i in 4:
+		label(brief,889,154+68*i,190,20,"0%d    /    %s" % [i+1,"ENLACE" if i<3 else "SALIDA"],13,MINT)
+		label(brief,889,174+68*i,190,30,op.NAMES[i],17)
+	rect(brief,583,477,476,1,Color("405057"))
+	label(brief,583,486,476,26,"AR-07    /    P-12    /    BASTÓN",15,MINT)
+	label(brief,583,513,476,26,"2 humos    ·    2 incendiarias    ·    1 frag    ·    1 cegadora",15)
 	label(brief,64,222,405,105,"Activa las tres estaciones en orden.\nMantén E en el círculo y sal por el norte.\nCada enlace recupera hasta 30 PV.\nUna vida. Siete guardias.",16)
 	difficulty_button = action(brief,"",64,339,368,set_level)
 	level_info = label(brief,64,391,374,27,"",15,MUTED)
@@ -136,7 +162,7 @@ func mission_ui():
 	objective = label(overlay,243,72,666,37,"",18,MINT)
 	objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	progress = rect(overlay,396,113,360,4,MINT)
-	utility_text = label(overlay,748,511,375,37,"",16,Color.WHITE)
+	utility_text = label(overlay,572,511,551,37,"",16,Color.WHITE)
 	utility_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	warning = label(overlay,375,128,402,30,"",16,Color("ff9765"))
 	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -149,8 +175,10 @@ func update_mission(s):
 	warning.visible = op!=null
 	utility_text.visible = game.mode=="practice"
 	if game.kit:
-		utility_text.text = "4   Humo  ×%d      5   Incendiaria  ×%d" % game.kit.charges
+		utility_text.text = "4  Humo ×%d     5  Fuego ×%d     6  Frag ×%d     7  Cegadora ×%d" % game.kit.charges
 		smoke_screen.color = Color(.39,.425,.45,.93 if game.kit.blocks(game.camera.position,game.camera.position+Vector3.UP*.01) else 0.0)
+		if game.kit.dazzle>0 and smoke_screen.color.a==0:
+			smoke_screen.color = Color(.72,.79,.82,.62*smoothstep(0,.87,game.kit.dazzle))
 	else: smoke_screen.color = Color.TRANSPARENT
 	if not op: return
 	radar.queue_redraw()
@@ -169,7 +197,7 @@ func setup(g):
 	rect(menu,0,0,496,648,Color("09161cf7"))
 	rect(menu,64,52,48,5,MINT)
 	label(menu,63,66,410,70,"PbTactical",54)
-	label(menu,65,136,380,24,"DIQUE 07    /    0.11.0-dev",14,MUTED)
+	label(menu,65,136,380,24,"DIQUE 07    /    0.12.0-dev",14,MUTED)
 	notice = label(menu,64,555,416,30,"",14,Color("ffb578"))
 	best = label(menu,64,593,395,28,"",14,MUTED)
 	label(menu,747,589,390,27,"MAREA    /    OPERADOR   01",16,Color.WHITE)
@@ -191,7 +219,7 @@ func setup(g):
 	address.text = "127.0.0.1"
 	action(lan,"Unirse a partida",64,383,368,game.start.bind("client"))
 	action(lan,"Volver",64,508,368,navigate.bind("home"))
-	var opt = section("options","AJUSTES    /    VÍDEO Y RATÓN")
+	var opt = section("options","AJUSTES    /    VÍDEO, SONIDO Y RATÓN")
 	resolution = action(opt,"",64,223,178,toggle_resolution)
 	focus_buttons.options = resolution
 	frames = action(opt,"",254,223,178,toggle_frames)
@@ -209,6 +237,10 @@ func setup(g):
 		game.save_settings()
 		update_options())
 	label(opt,64,345,404,128,"WASD   Mover    ·    Mayús   Caminar\nEspacio   Saltar    ·    R   Recargar\n1 / 2 / 3   Armas    ·    Tab   Marcador\nF6 / F7   Exposición    ·    F8   Restablecer\nF11   Pantalla completa",15,MUTED)
+	ambient_button = action(opt,"",64,459,368,func():
+		game.ambience = not game.ambience
+		game.save_settings()
+		update_options())
 	action(opt,"Volver",64,508,368,navigate.bind("home"))
 	update_options()
 	navigate("home")
@@ -283,6 +315,7 @@ func finish(s):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func update_options():
+	ambient_button.text = "Ambiente del puerto     "+("Sí" if game.ambience else "No")
 	resolution.text = "960 × 540" if game.low else "1152 × 648"
 	frames.text = "%d FPS" % Engine.max_fps
 	sense.text = "Sensibilidad     × %.2f" % game.sensitivity

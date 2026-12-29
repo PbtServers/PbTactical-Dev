@@ -1,6 +1,6 @@
 # Inventario de recursos
 
-## Versión 0.11.0-dev
+## Versión 0.12.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
@@ -58,3 +58,7 @@ Las pantallas de carga, navegación, pausa y resultados se dibujan mediante cont
 ## Última señal
 
 La visera curva, las juntas y los filtros laterales se generan con tools/models.py. Las estaciones, cúpulas, chimeneas, cables y huellas del pavimento proceden de tools/dock.py. La interfaz de misión y el plano se dibujan en scripts/ui/. El humo, las llamas y las brasas se calculan en scripts/world/utility.gd. El aviso sonoro de enlace se sintetiza en scripts/world/operation.gd. Se aplica la licencia MIT del proyecto. Las referencias visuales no se incluyen en el paquete. No se han importado personajes, texturas, logotipos, grabaciones ni mapas de otros juegos.
+
+## Marea · 0.12
+
+Los seis agarres y los dedos de los guantes se generan en tools/models.py. El viento, el agua y los golpes de los cables se sintetizan con ruido filtrado y osciladores en scripts/world/harbour_audio.gd. El plano usa las colisiones del nivel. Los efectos de fragmentación y destello y las texturas de relieve se generan en utility.gd y yard.gd. Estas incorporaciones se distribuyen bajo la licencia MIT del proyecto, sin muestras ni recursos externos nuevos.

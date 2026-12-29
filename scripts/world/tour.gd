@@ -60,8 +60,9 @@ func _input(e):
 			KEY_PERIOD:
 				frozen = true
 				advance(1.0/24.0)
-			KEY_T,KEY_G,KEY_M,KEY_B,KEY_H:
-				index = {KEY_T:8,KEY_G:9,KEY_M:12,KEY_B:14,KEY_H:16}[e.keycode]
+			KEY_T,KEY_G,KEY_M,KEY_B,KEY_H,KEY_P:
+				index = {KEY_T:8,KEY_G:9,KEY_M:12,KEY_B:14,KEY_H:16,KEY_P:3}[e.keycode]
+				last_index = -1
 				time = .48
 				frozen = false
 				show_frame(.04)
@@ -101,7 +102,10 @@ func show_frame(dt):
 			kit.burst(Vector3(.56,0,4.27),0)
 			kit.burst(Vector3(4.1,0,6.1),1)
 		last_index = index
-	if kit: kit.advance(dt)
+	if kit:
+		if time-dt<2.1 and time>=2.1: kit.burst(Vector3(2.04,0,6.83),2)
+		if time-dt<4.6 and time>=4.6: kit.burst(Vector3(3.21,0,4.22),3)
+		kit.advance(dt)
 	yard.sunset(index>=14)
 	var t = smoothstep(0.0,SECONDS,time)
 	fade.color.a = 1.0-smoothstep(0.0,.38,minf(time,SECONDS-time))

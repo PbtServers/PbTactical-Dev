@@ -31,7 +31,7 @@ func setup(g,difficulty):
 		var pos = GUARDS[i]+Vector3.UP*.02
 		g.state[id].pos = pos
 		g.actors[id].position = pos
-		minds[id] = {"origin":pos,"goal":pos,"path":[],"seen":false,"alert":0.0,"wait":.08*i,"lock":0.0,"cool":0.0,"patrol":false}
+		minds[id] = {"blind":0.0,"origin":pos,"goal":pos,"path":[],"seen":false,"alert":0.0,"wait":.08*i,"lock":0.0,"cool":0.0,"patrol":false}
 	g.yard.sunset(true)
 	marker = Node3D.new()
 	g.yard.add_child(marker)
@@ -107,6 +107,14 @@ func visible_to(g,id):
 	var hit = actor.get_world_3d().direct_space_state.intersect_ray(ray)
 	return not hit.is_empty() and hit.collider==g.actors[1]
 
+func investigate(g,point,radius):
+	for id in minds:
+		var m = minds[id]
+		if m.seen or g.state[id].hp<=0 or g.state[id].pos.distance_to(point)>radius: continue
+		m.alert = 3.2
+		m.goal = point
+		m.wait = 0.0
+
 func think(g,id,dt):
 	var mind = minds[id]
 	var actor = g.actors[id]
@@ -114,6 +122,11 @@ func think(g,id,dt):
 	var player = g.actors[1].position
 	var delta = player-actor.position
 	var dist = delta.length()
+	if mind.blind>0:
+		mind.blind = maxf(0,mind.blind-dt)
+		mind.wait = 0.0
+		actor.velocity = Vector3.ZERO
+		return
 	mind.wait -= dt
 	mind.cool -= dt
 	mind.alert = maxf(0,mind.alert-dt)
@@ -135,6 +148,14 @@ func think(g,id,dt):
 			if move.length()>.32: break
 			mind.path.remove_at(0)
 			move = Vector3.ZERO
+	for field in g.kit.fields:
+		if field.kind!=1: continue
+		var away = actor.position-field.node.position
+		away.y = 0
+		if away.length()<3.35:
+			move = away if away.length()>.05 else Vector3.RIGHT
+			mind.alert = 2.0
+			break
 	# Maintain separation when several guards enter the same lane.
 	var velocity = move.normalized()*(2.45 if mind.alert>0 else 1.18)
 	for other in minds:

@@ -4,6 +4,7 @@ extends Skeleton3D
 var nodes = []
 var offsets = []
 var items = []
+var gloves = []
 var previous = Vector3.ZERO
 var phase = 0.0
 var pace = 0.0
@@ -38,6 +39,9 @@ func setup(model):
 	for key in ["Rifle","Pistol","Baton"]:
 		items.append(model.get_node(key))
 		items.back().visible = key=="Rifle"
+	for pair in [["RailHand","GripHand"],["BraceHand","SideHand"],["FreeHand","StickHand"]]:
+		gloves.append([model.get_node(pair[0]),model.get_node(pair[1])])
+		for glove in gloves.back(): glove.visible = gloves.size()==1
 
 func rotate_joint(i,x,y=0.0,z=0.0):
 	set_bone_pose_rotation(i,Quaternion.from_euler(Vector3(x,y,z)))
@@ -106,7 +110,9 @@ func animate_pose(actor,s,dt):
 	if equipped!=s.weapon:
 		switch_time = .24
 		equipped = s.weapon
-		for i in 3: items[i].visible = i==equipped
+		for i in 3:
+			items[i].visible = i==equipped
+			for glove in gloves[i]: glove.visible = i==equipped
 	switch_time = maxf(0,switch_time-dt)
 	recoil = maxf(0,recoil-dt*(4 if equipped==2 else 8))
 	var lowering = .54*switch_time/.24+.22*reload_motion
@@ -129,3 +135,34 @@ func animate_pose(actor,s,dt):
 	var arm = nodes[11].transform
 	var extra = Basis(Vector3.RIGHT,-reload_motion*.17)
 	items[equipped].transform = arm*Transform3D(extra,hand-extra*hand)
+	var weapon_pose = items[equipped].transform
+	gloves[equipped][1].transform = weapon_pose
+	var right = Vector3(-.024,1.233,-.16)
+	var grip = [right,Vector3(.00054,1.237,-.155),Vector3(-.002,1.223,-.16)][equipped]
+	fit_arm(10,right,weapon_pose*grip)
+	if equipped==2:
+		gloves[2][0].transform = nodes[6].transform
+	else:
+		var rest = Vector3(-.112,1.271,-.386)
+		var wrist = rest if equipped==0 else Vector3(-.082,1.23,-.19)
+		var reach = Vector3(0,-.12,.096) if equipped==0 else Vector3(-.04,-.08,0)
+		var support = weapon_pose*Transform3D(Basis.IDENTITY,reach*reload_motion)
+		gloves[equipped][0].transform = support
+		fit_arm(5,rest,support*wrist)
+
+# Keep the wrist registered to the grip while the elbow follows the animated pole.
+func fit_arm(j,rest_wrist,target):
+	var a = nodes[j].transform*offsets[j]
+	var e = nodes[j+1].transform*offsets[j+1]
+	var v = target-a
+	var n = v.normalized()
+	var u = offsets[j+1]-offsets[j]
+	var l = rest_wrist-offsets[j+1]
+	var d = clampf(v.length(),absf(u.length()-l.length())+.001,u.length()+l.length()-.001)
+	var q = (u.length_squared()-l.length_squared()+d*d)/(2*d)
+	var pole = (e-a).slide(n).normalized()
+	var elbow = a+n*q+pole*sqrt(maxf(0,u.length_squared()-q*q))
+	var upper = Basis(Quaternion(u.normalized(),(elbow-a).normalized()))
+	var lower = Basis(Quaternion(l.normalized(),(target-elbow).normalized()))
+	nodes[j].transform = Transform3D(upper,a-upper*offsets[j])
+	nodes[j+1].transform = Transform3D(lower,elbow-lower*offsets[j+1])

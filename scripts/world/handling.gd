@@ -22,8 +22,8 @@ static func articulate(gun,weapon,support,t):
 		var return_trip = smoothstep(.71+delay,.79+delay,t)*(1-smoothstep(.867+delay,.96+delay,t))
 		var spread = maxf(release,return_trip)
 		var pivot = Vector3(-.042,-.063,-.203-i*.025) if weapon==0 else Vector3(-.065,-.105-i*.019,.047)
-		var axis = Vector3.BACK if weapon==0 else Vector3.UP
-		var angle = (-.43+.041*i)*spread
+		var axis = Vector3.BACK if weapon==0 else Vector3.DOWN
+		var angle = (-.32+.026*i)*spread
 		if i==4:
 			pivot = Vector3(-.06,-.051,-.175) if weapon==0 else Vector3(-.062,-.115,.073)
 			axis = Vector3.BACK
@@ -32,7 +32,7 @@ static func articulate(gun,weapon,support,t):
 		digit.transform = support.transform*Transform3D(turn,pivot-turn*pivot)
 		# The second joint is relative to the moving base, never to the weapon.
 		var hinge = Vector3(.024,-.059,-.203-i*.025) if weapon==0 else Vector3(-.014,-.105-i*.019,-.002)
-		var curl = -.51*spread
+		var curl = -.36*spread
 		if i==4:
 			hinge = Vector3(-.053,.011,-.212) if weapon==0 else Vector3(-.055,-.068,.028)
 			curl = .23*spread

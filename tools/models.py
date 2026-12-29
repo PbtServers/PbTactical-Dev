@@ -131,26 +131,35 @@ def save(name):
 def digit(path,r):
  # Tapered cross sections follow the bends of each phalanx.
  p=list(map(Vector,path))
+ # Smooth bends with two fillet samples at each interior joint. Parallel
+ # transport avoids collapsed rings on straight or nearly collinear paths.
+ path=[p[0]]
+ for j in range(1,len(p)-1):
+  a=p[j].lerp(p[j-1],.22);c=p[j].lerp(p[j+1],.22)
+  path.extend([a,(a+2*p[j]+c)*.25,c])
+ path.append(p[-1]);p=path
  v=[];faces=[]
- axis=(p[1]-p[0]).cross(p[-1]-p[0]).normalized()
+ tangent=(p[1]-p[0]).normalized()
+ lateral=tangent.orthogonal().normalized()
  for k,pt in enumerate(p):
-  tangent=(p[min(k+1,len(p)-1)]-p[max(0,k-1)]).normalized()
-  lateral=tangent.cross(axis).normalized()
-  vertical=lateral.cross(tangent)
-  radius=r*(1-.18*k/(len(p)-1))
+  direction=(p[min(k+1,len(p)-1)]-p[max(0,k-1)]).normalized()
+  lateral=tangent.rotation_difference(direction)@lateral
+  tangent=direction
+  vertical=tangent.cross(lateral).normalized()
+  radius=r*(1-.12*k/(len(p)-1))
   for j in range(12):
    t=m.tau*j/12
-   v.append(pt+radius*(lateral*m.cos(t)-vertical*m.sin(t)*.95))
+   v.append(pt+radius*(lateral*m.cos(t)+vertical*m.sin(t)*.95))
    if k:
     a=(k-1)*12+j;d=(k-1)*12+(j+1)%12
     faces.append((a,d,d+12,a+12))
+ faces.extend([tuple(reversed(range(12))),tuple(range(len(v)-12,len(v)))])
  mesh=b.data.meshes.new("Glove");mesh.from_pydata(v,[],faces);mesh.update()
  for f in mesh.polygons:f.use_smooth=True
  obj=b.data.objects.new("Finger",mesh);b.context.collection.objects.link(obj)
  mesh.materials.append(materials['glove']);parts.setdefault(part,[]).append(obj)
+ oval(p[0],(r*2.03,)*3,'glove')
  oval(p[-1],(radius*2,)*3,'glove')
- for a,c in zip(p[1:-2],p[2:-1]):
-  rod(a.lerp(c,.13),a.lerp(c,.8),r*.93,'rubber',r*.87)
 def flex(path,r):
  global part
  if not part.startswith('Digit'):
@@ -158,7 +167,7 @@ def flex(path,r):
   return
  key=part
  digit(path[:3],r)
- oval(path[2],(r*1.98,)*3,'glove')
+ oval(path[2],(r*2.08,)*3,'glove')
  part='Tip'+key[-1]
  digit(path[2:],r*.93)
  part=key
@@ -172,7 +181,8 @@ def glove(kind):
   if origin=='Support':part='Digit'+str(index)
 
  if kind=='rail':
-  oval((-.042,.218,-.055),(.084,.131,.066),'glove')
+  oval((-.042,.231,-.055),(.084,.143,.066),'glove')
+  oval((-.058,.183,-.057),(.079,.091,.065),'glove')
   oval((-.068,.211,-.049),(.04,.09,.062),'pad')
   select_finger(4)
   flex([(-.06,.175,-.051),(-.061,.193,-.014),(-.053,.212,.011),(-.052,.246,.019),(-.049,.276,.021)],.017)
@@ -180,7 +190,7 @@ def glove(kind):
    y=.203+j*.025
    z=[-.024,-.009,.002,.006][j]
    select_finger(j)
-   flex([(-.042,y,-.063),(-.009,y,-.065),(.024,y,-.059),(.046,y,-.045),(.052,y,z)],.0118)
+   flex([(-.042,y,-.063),(-.009,y,-.065),(.024,y,-.059),(.049,y,-.041),(.052,y,z)],.0118)
    part=origin
    oval((-.045,y,-.079),(.042,.02,.018),'pad')
   # Palm reinforcement, wrist pull and double row of woven stitches.
@@ -206,8 +216,8 @@ def glove(kind):
   digit([(.039,y-.025,z-.024),(.011,y-.052,z-.018),(-.02,y-.05,z-.008),(-.036,y-.024,z),(-.035,y+.011,z-.002)],.015)
   for j in range(4):
    h=z-j*.022
-   d=.083 if j==0 and kind!='stick' else .041-j*.001
-   digit([(.043,y-.014,h),(.046,y+.013,h),(.03,y+d-.006,h),(.006,y+d,h),(-.019,y+d-.003,h),(-.031,y+d-.021,h)],.011)
+   d=.072 if j==0 and kind!='stick' else .041-j*.001
+   digit([(.041,y-.014,h),(.045,y+.013,h),(.031,y+d-.012,h),(.006,y+d,h),(-.019,y+d-.003,h),(-.031,y+d-.021,h)],.011)
    oval((.058,y+.006,h),(.021,.028,.019),'rubber')
    box((.072,y-.02,h-.004),(.002,.016,.001),'sand')
  part=origin
@@ -340,7 +350,7 @@ for i in [-1,1]:
   box((i*.18,.179,1.288+j*.009),(.004,.006,.005),'sand',.001)
 box((0,.176,1.017),(.091,.027,.063),'dark',.006)
 box((0,.192,1.017),(.058,.008,.037),'belt',.003)
-oval((0,0,1.175),(.427,.292,.568),'cloth')
+oval((0,0,1.175),(.414,.288,.568),'cloth')
 box((0,0,1.22),(.388,.271,.382),'vest',.057)
 oval((0,0,.944),(.373,.278,.257),'cloth')
 box((0,0,1.015),(.392,.303,.066),'rubber',.029)
@@ -501,7 +511,7 @@ for i in [-1,1]:
  side='L' if i<0 else 'R'
  part='Upper'+side
  a=(i*.209,0,1.35);e=(i*.254,.13,1.1);w=(-.112,.386,1.271) if i<0 else (-.024,.16,1.233)
- oval(a,(.164,.176,.175),'cloth')
+ oval(a,(.173,.186,.188),'cloth')
  sleeve(a,e,.084,.069)
  rod(Vector(a).lerp(Vector(e),.29),Vector(a).lerp(Vector(e),.43),.096,'team')
  box((i*.306,.048,1.242),(.033,.099,.121),'belt',.01,(0,-.215*i,0))
@@ -515,10 +525,25 @@ for i in [-1,1]:
  for f in [.74,.82]:
   pt=Vector(e).lerp(Vector(w),f)
   rod(pt,pt+(Vector(w)-Vector(e))*.06,.068,'belt',.065)
- start=len(parts[part])
- glove('rail' if i<0 else 'grip')
- for obj in parts[part][start:]:
-  obj.location=obj.location*.78+Vector((-.058,.253,1.32))
+ oval(w,(.085,.078,.073),'glove')
+# Independent wrist anchors and per-weapon grips for the world model.
+for part,kind,center in [
+ ('RailHand','rail',(-.058,.253,1.32)),
+ ('BraceHand','brace',(-.033,.248,1.324)),
+ ('GripHand','grip',(-.058,.253,1.32)),
+ ('SideHand','grip',(-.033,.248,1.324)),
+ ('StickHand','stick',(-.033,.204,1.296)),
+ ('FreeHand','free',(-.112,.386,1.271))]:
+ if kind=='free':
+  oval((0,.038,0),(.077,.096,.053),'glove')
+  for k in range(4):
+   u=(k-1.5)*.021
+   digit([(u,.058,0),(u,.101,-.008),(u,.135-.009*abs(k-1.4),-.026),(u,.14,-.046)],.011)
+  digit([(.024,.012,0),(.051,.046,-.013),(.055,.078,-.021)],.014)
+ else:
+  glove(kind)
+ for obj in parts[part]:
+  obj.location=obj.location*.78+Vector(center)
   obj.scale=(.78,.78,.78)
 # Reuse the full view model, with the grip registered to the right hand.
 rifle(False)
@@ -561,7 +586,7 @@ for i in [-1,1]:
  box((x*1.57,foot+.016,.022),(.163,.277,.042),'rubber',.015)
  for j in range(4):box((x*1.57,foot+.053,.129+j*.021),(.097,.015,.008),'pad',.002,(0,(-1)**j*.11,0))
  for j in range(7):
-  box((x*1.57,foot-.094+j*.034,.014),(.165,.018,.02),'rubber',.004)
+  box((x*1.57,foot-.094+j*.034,.014),(.154,.018,.02),'rubber',.004)
  for j in [-1,1]:
   for k in range(4):
    rod((x*1.57+j*.046,foot+.059,.125+k*.02),(x*1.57-j*.046,foot+.059,.144+k*.02),.003,'belt',n=8)
