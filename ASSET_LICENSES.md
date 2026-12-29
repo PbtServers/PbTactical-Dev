@@ -1,6 +1,6 @@
 # Inventario de recursos
 
-## Versión 0.8.0-dev
+## Versión 0.10.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
@@ -46,3 +46,11 @@ Las piezas de los talleres, sus colisiones y las texturas de desgaste se generan
 ## Horizon Update
 
 La capa de nubes art/clouds.png se calcula con ruido de semilla fija en tools/clouds.py. El arbolado, las fachadas, las antenas y las instalaciones de cubierta se generan en tools/dock.py. Los materiales de metal cepillado y los cambios del operador proceden de tools/models.py. Estas incorporaciones usan la licencia MIT del proyecto. No se han importado fotos, marcas, modelos ni texturas externas.
+
+## Stride Update
+
+Las bobinas, los palés y los bidones se generan con tools/dock.py. Los guantes articulados y los detalles del uniforme proceden de tools/models.py. La marcha y la flexión de dedos se calculan en scripts/world/operator.gd y scripts/world/handling.gd. Estas incorporaciones usan la licencia MIT del proyecto. No se han importado animaciones ni recursos de terceros.
+
+## Frontline Update
+
+Las pantallas de carga, navegación, pausa y resultados se dibujan mediante controles de Godot en scripts/ui/boot.gd y scripts/ui/hud.gd. El menú usa el operador del proyecto y la tipografía incluida en el motor. No se han añadido recursos gráficos ni sonidos de terceros.

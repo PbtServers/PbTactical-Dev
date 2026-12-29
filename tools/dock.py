@@ -384,6 +384,51 @@ for s in [-1,1]:
    pipe('iron',(x,y+1.22,4.39+k*.16),(x,y+2.4,4.39+k*.16),.054)
    pipe('iron',(x,y+2.4,4.39+k*.16),(x,y+2.4,3.94),.053)
 
+# Cable handling pads and reusable drum pallets
+material('oak','967044',0,.86)
+material('ash','b89967',0,.82)
+material('tar','242b31',.08,.56)
+def cable_pad(x,y):
+ for z in [.02,1.22]:
+  pipe('oak',(x,y,z),(x,y,z+.09),.87,48)
+  pipe('iron',(x,y,z+.09),(x,y,z+.105),.203,28)
+  pipe('tar',(x,y,z+.105),(x,y,z+.109),.115,24)
+  for k in range(12):
+   a=k*m.tau/12
+   u=x+.68*m.cos(a);v=y+.68*m.sin(a)
+   pipe('iron',(u,v,z+.09),(u,v,z+.112),.047)
+   pipe('zinc',(u,v,z+.112),(u,v,z+.131),.026,6)
+ for i in range(-5,6):
+  slab('bark',x+i*.151,y,1.312,.007,2*m.sqrt(.87**2-(i*.151)**2),.003)
+ pipe('tar',(x,y,.11),(x,y,1.22),.698,40)
+ for i in range(26*24):
+  a=i*m.tau/24;d=(i+1)*m.tau/24
+  z=.131+i*.041/24
+  pipe('tar' if i<540 else 'amber',(x+.7*m.cos(a),y+.7*m.sin(a),z),(x+.7*m.cos(d),y+.7*m.sin(d),z+.041/24),.021,6)
+ for s in [-1,1]:
+  slab('gold',x+s*1.03,y,.008,.072,2.1,.008)
+def drums(x,y):
+ for i in [-1,0,1]:
+  slab('oak',x+i*.57,y,.074,.132,1.43,.143)
+ for i in range(8):
+  slab('ash' if i%2 else 'oak',x,y-.644+i*.184,.16,1.45,.16,.043,.005)
+ for i in [-1,1]:
+  for j in [-1,1]:
+   u=x+i*.35;v=y+j*.35
+   k='enamel' if i==j else 'rust'
+   pipe(k,(u,v,.18),(u,v,1.118),.312,32)
+   for h in [.192,.482,.806,1.1]:
+    pipe('iron',(u,v,h),(u,v,h+.028),.322,32)
+   pipe('stripe',(u,v,.658),(u,v,.701),.314,32)
+   pipe(k,(u,v,1.127),(u,v,1.132),.294,32)
+   pipe('zinc',(u+.178,v,1.132),(u+.178,v,1.149),.049,12)
+   pipe('iron',(u+.178,v,1.149),(u+.178,v,1.155),.031,6)
+for s in [-1,1]:
+ cable_pad(18*s,-1.45*s)
+ drums(20*s,-1.45*s)
+ cable_pad(-8*s,-16*s)
+ drums(-10*s,-16*s)
+
 for (key,r),(v,f,smooth) in batches.items():
  mesh=b.data.meshes.new(key);mesh.from_pydata(v,[],f);mesh.update()
  for poly,sm in zip(mesh.polygons,smooth):poly.use_smooth=sm

@@ -1,8 +1,8 @@
 extends Node
 
 const SECONDS = 7.0
-const COUNT = 12
-var index = 10
+const COUNT = 14
+var index = 12
 var time = 0.0
 var frozen = false
 var slow = false
@@ -13,8 +13,10 @@ var cast = []
 var status = {"angle":Vector2.ZERO,"reload":0.0,"life":1,"shots":0,"weapon":0}
 var fade
 var old_mouse
+var owner_game
 
 func setup(game):
+	owner_game = game
 	camera = game.camera
 	guns = game.guns
 	yard = game.yard
@@ -48,11 +50,16 @@ func _exit_tree():
 func _input(e):
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
-			KEY_ESCAPE: get_tree().quit()
+			KEY_ESCAPE:
+				if owner_game.launched_tour: owner_game.close_tour()
+				else: get_tree().quit()
 			KEY_SPACE: frozen = not frozen
 			KEY_C: slow = not slow
-			KEY_T,KEY_G:
-				index = 8 if e.keycode==KEY_T else 9
+			KEY_PERIOD:
+				frozen = true
+				advance(1.0/24.0)
+			KEY_T,KEY_G,KEY_M:
+				index = {KEY_T:8,KEY_G:9,KEY_M:12}[e.keycode]
 				time = .48
 				frozen = false
 				show_frame(.04)
@@ -67,6 +74,9 @@ func _input(e):
 func _process(dt):
 	if frozen: return
 	dt = minf(dt,.15)*(.25 if slow else 1.0)
+	advance(dt)
+
+func advance(dt):
 	time += dt
 	if time>=SECONDS:
 		index = (index+1)%COUNT
@@ -140,5 +150,12 @@ func show_frame(dt):
 			cast[0].rotation.y = PI-.46
 			var a = lerpf(-.91,.37,t)
 			frame_camera(cast[0].position+Vector3(sin(a)*1.59,1.52,cos(a)*1.59),cast[0].position+Vector3(0,1.41,0),37)
+		12:
+			var lead = cast[0]
+			lead.position = Vector3(.1,0,9.3-9.6*t)
+			lead.rotation.y = 0.0
+			frame_camera(lead.position+Vector3(.98+.18*t,1.11,-2.92+.48*t),lead.position+Vector3(0,.92,0),46)
+		13:
+			frame_camera(Vector3(16.95+3.16*t,1.22+.56*t,5.32),Vector3(19,1.08,1.44),54)
 	for actor in cast:
 		if actor.visible: yard.animate(actor,status,dt)

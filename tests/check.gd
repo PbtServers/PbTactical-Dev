@@ -26,6 +26,33 @@ func run():
 		g.change_exposure(KEY_F8)
 		verify(g.yard.ev_steps==0,"restaurar exposición")
 	verify(g.yard.environment.sky.sky_material.sky_cover!=null,"nubes")
+	verify(g.ui.pages.home.visible and g.lobby.visible,"base")
+	g.ui.navigate("options")
+	verify(g.ui.pages.options.visible and not g.ui.pages.home.visible,"ajustes")
+	g.ui.navigate("home")
+	g.open_tour()
+	verify(g.tour!=null and not g.ui.visible,"demo desde menú")
+	g.close_tour()
+	await process_frame
+	verify(g.tour==null and g.ui.menu.visible,"volver de demo")
+	g.begin_practice()
+	g._physics_process(.25)
+	verify(g.clock==90 and g.countdown>0,"cuenta atrás")
+	g.countdown = 0
+	var key = InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	g._input(key)
+	g._physics_process(.5)
+	verify(g.paused and g.clock==90 and g.ui.pause_panel.visible,"pausa real")
+	g.resume_session()
+	g.clock = .01
+	g._physics_process(.05)
+	verify(g.ui.results.visible and not g.ui.overlay.visible,"resultados")
+	g.restart_session()
+	verify(g.clock==90 and not g.ui.results.visible,"reinicio")
+	g.leave()
+	await process_frame
 	g.inspection(true)
 	g._process(.016)
 	var actor = g.display_actor
@@ -39,6 +66,20 @@ func run():
 	actor.position.x += .2
 	g._process(.05)
 	verify(rig.get_bone_pose_rotation(2)!=Quaternion.IDENTITY,"movimiento")
+	# At constant walking speed the planted boot stays in world space.
+	var last = Vector3.ZERO
+	var planted = 0
+	actor.rotation.y = 0
+	for tick in 72:
+		actor.position.z -= .063
+		rig.animate_pose(actor,g.display_state,1.0/24)
+		var boot = actor.position+rig.nodes[4].transform*rig.offsets[4]
+		verify(boot.is_finite() and boot.y>=.149,"altura del tobillo")
+		if tick>24 and rig.phase>.1 and rig.phase<.48:
+			verify(last.distance_to(boot)<.004,"pie apoyado estable")
+			planted += 1
+		last = boot
+	verify(planted>10,"ciclos de apoyo")
 	g.inspection(false)
 	g.start("practice")
 	await physics_frame
@@ -56,6 +97,11 @@ func run():
 	verify(g.yard.haze.size()==1,"polvo")
 	var handling = preload("res://scripts/world/handling.gd")
 	for side in [-1,1]:
+		for load_point in [Vector3(18,2,1.45),Vector3(-8,2,16),Vector3(20,2,1.45),Vector3(-10,2,16)]:
+			var start = Vector3(side*load_point.x,2,side*load_point.z)
+			var query = PhysicsRayQueryParameters3D.create(start,start-Vector3.UP*2,1)
+			var cargo = g.get_world_3d().direct_space_state.intersect_ray(query)
+			verify(not cargo.is_empty() and cargo.position.y>1.0,"colisión de carga")
 		var center = Vector3(11*side,1.58,13*side)
 		var space = g.get_world_3d().direct_space_state
 		var sweep = PhysicsShapeQueryParameters3D.new()
@@ -74,9 +120,11 @@ func run():
 		var gun = g.guns[weapon]
 		handling.pose(gun,weapon,.15)
 		for i in 5:
+			verify(not gun.get_node("Tip"+str(i)).basis.is_equal_approx(gun.get_node("Digit"+str(i)).basis),"flexión de la punta")
 			verify(not gun.get_node("Digit"+str(i)).basis.is_equal_approx(gun.get_node("Support").basis),"dedo en apertura")
 		handling.pose(gun,weapon,1)
 		for i in 5:
+			verify(gun.get_node("Tip"+str(i)).transform.is_equal_approx(Transform3D.IDENTITY),"retorno de la punta")
 			verify(gun.get_node("Digit"+str(i)).transform.is_equal_approx(Transform3D.IDENTITY),"retorno de dedo")
 	handling.pose(g.guns[0],0,.5)
 	verify(g.guns[0].get_node("Magazine").position.y<-.2,"extracción")

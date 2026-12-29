@@ -30,3 +30,11 @@ static func articulate(gun,weapon,support,t):
 			angle = .36*spread
 		var turn = Basis(axis,angle)
 		digit.transform = support.transform*Transform3D(turn,pivot-turn*pivot)
+		# The second joint is relative to the moving base, never to the weapon.
+		var hinge = Vector3(.024,-.059,-.203-i*.025) if weapon==0 else Vector3(-.014,-.105-i*.019,-.002)
+		var curl = -.51*spread
+		if i==4:
+			hinge = Vector3(-.053,.011,-.212) if weapon==0 else Vector3(-.055,-.068,.028)
+			curl = .23*spread
+		var bend = Basis(axis,curl)
+		gun.get_node("Tip"+str(i)).transform = digit.transform*Transform3D(bend,hinge-bend*hinge)

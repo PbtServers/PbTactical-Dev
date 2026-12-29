@@ -1,5 +1,20 @@
 # Historial de cambios
 
+## 0.10.0-dev · Frontline Update
+
+- Pantalla de carga al inicio y menú con operador 3D, ajustes, inspección, recorrido y acceso separado a LAN.
+- Cuenta atrás, pausa individual con reanudación y reinicio, resumen de precisión y récord local.
+- Indicadores de vida, cargador, recarga y confirmación de baja.
+- Uso opcional del motor local de 0.8 o 0.9 para instalaciones ligeras.
+
+## 0.9.0-dev · Stride Update
+
+- Marcha y carrera con apoyo alterno, flexión de rodillas, respiración y balanceo de torso.
+- Dos segmentos por dedo en la mano de apoyo del fusil y de la pistola en primera persona.
+- Costuras, cordón de radio y ajustes en los bolsillos del uniforme.
+- Cuatro bobinas y cuatro palés con colisiones, con efectos distintos para madera y metal.
+- Dos planos adicionales. M muestra la marcha y la tecla punto permite avanzar fotograma a fotograma.
+
 ## 0.8.0-dev · Horizon Update
 
 - Menos reflejos en pavimento seco, hormigón y pintura. Rugosidad variable del metal de las armas.

@@ -106,8 +106,9 @@ func _ready():
 	add_child(tone)
 	tone.stream = shot_sound()
 	tone.volume_db = -13
+	show_lobby()
 	if "--join" in args: start("client")
-	elif "--practice" in args: start("practice")
+	elif "--practice" in args: begin_practice()
 
 func shot_sound():
 	var wav = AudioStreamWAV.new()
@@ -122,6 +123,65 @@ func shot_sound():
 		data.encode_s16(i*2,int(15500*wave))
 	wav.data = data
 	return wav
+
+var lobby
+var lobby_time = 0.0
+var countdown = 0.0
+var launched_tour = false
+var previous_fps = 60
+var lobby_state = {"angle":Vector2.ZERO,"reload":0.0,"life":1,"shots":0,"weapon":0}
+
+func show_lobby():
+	if not is_instance_valid(lobby):
+		lobby = yard.fighter(-101,0)
+		lobby.collision_layer = 0
+	lobby.position = Vector3(0,0,18)
+	lobby.show()
+	camera.position = Vector3(0,1.48,16.21)
+	camera.look_at(Vector3(.58,1.24,18))
+	camera.fov = 46
+	ui.menu.show()
+	ui.navigate("home")
+
+func open_tour():
+	if tour or mode!="": return
+	launched_tour = true
+	lobby.hide()
+	previous_fps = Engine.max_fps
+	tour = preload("res://scripts/world/tour.gd").new()
+	add_child(tour)
+	tour.setup(self)
+
+func close_tour():
+	for character in tour.cast: character.queue_free()
+	tour.queue_free()
+	tour = null
+	launched_tour = false
+	Engine.max_fps = previous_fps
+	for item in guns: item.hide()
+	yard.sun.directional_shadow_max_distance = 54
+	yard.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	apply_window()
+	ui.show()
+	show_lobby()
+
+func begin_practice():
+	if mode!="": return
+	start("practice")
+	countdown = 3.0
+	aim = state[me].angle
+	camera.fov = 76
+	ui.kills = 0
+	ui.feedback_time = 0.0
+
+func resume_session():
+	paused = false
+	ui.pause_panel.hide()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func restart_session():
+	leave()
+	begin_practice()
 
 func start(kind):
 	if mode != "": return
@@ -158,6 +218,10 @@ func connected():
 	play()
 
 func play():
+	ui.kills = 0
+	ui.feedback_time = 0
+	if lobby: lobby.hide()
+	camera.fov = 76
 	ui.menu.hide()
 	if mode != "server": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -170,6 +234,15 @@ func leave(message=""):
 	me = 1
 	rounds = Rounds.new()
 	clock = 90.0
+	countdown = 0.0
+	elapsed = 0.0
+	zoom = 0.0
+	kick = 0.0
+	hit = 0.0
+	pain = 0.0
+	ui.pause_panel.hide()
+	ui.results.hide()
+	ui.overlay.hide()
 	current_life = -1
 	last_hits = 0
 	last_hp = 100
@@ -181,7 +254,7 @@ func leave(message=""):
 	camera.position = Vector3(-12,6,17)
 	camera.look_at(Vector3.ZERO)
 	camera.fov = 76
-	ui.menu.show()
+	show_lobby()
 	ui.notice.text = message
 
 func _input(e):
@@ -205,10 +278,19 @@ func _input(e):
 		return
 	if mode=="server": return
 	if e.is_action_pressed("ui_cancel"):
-		if mode == "": get_tree().quit()
-		elif ui.menu.visible: leave()
+		if mode == "":
+			if ui.page!="home": ui.navigate("home")
+			else: get_tree().quit()
+			return
+		elif mode=="practice" and clock<=0:
+			leave()
+			return
+		elif ui.menu.visible:
+			leave()
+			return
 		elif mode != "server":
 			paused = !paused
+			ui.pause_panel.visible = paused and mode=="practice"
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_F3:
@@ -218,12 +300,15 @@ func _input(e):
 		if e.keycode == KEY_F11:
 			var w = get_window()
 			w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		if mode=="practice" and clock<=0:
+			if e.keycode in [KEY_ENTER,KEY_KP_ENTER]: restart_session()
+			return
 		if paused and e.keycode == KEY_M: leave()
 		if paused or mode == "": return
 		if e.keycode in [KEY_1,KEY_2,KEY_3]: slot = e.keycode-KEY_1
 		if e.keycode == KEY_R: reload_pending = true
 		if e.keycode == KEY_SPACE: jump_pending = true
-	if paused or mode == "" or ui.menu.visible: return
+	if paused or mode == "" or ui.menu.visible or (mode=="practice" and clock<=0): return
 	if e is InputEventMouseMotion:
 		aim -= sensitivity*e.relative * (0.0014 if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) else 0.0023)
 		aim.y = clampf(aim.y,-1.45,1.45)
@@ -232,6 +317,17 @@ func _input(e):
 
 func _physics_process(dt):
 	if mode == "": return
+	if mode=="practice":
+		if paused or clock<=0: return
+		if countdown>0:
+			current_life = state[me].life
+			slot = 0
+			last_shots = 0
+			countdown = maxf(0,countdown-dt)
+			shot_pending = false
+			jump_pending = false
+			reload_pending = false
+			return
 	elapsed += dt
 	if state.has(me) and mode != "server":
 		var s = state[me]
@@ -265,9 +361,7 @@ func _physics_process(dt):
 				cfg.set_value("practice","best",record)
 				cfg.save("user://practice.cfg")
 		if clock == 0:
-			if not paused and Input.is_key_pressed(KEY_ENTER):
-				leave()
-				start("practice")
+			ui.finish(state[1])
 			return
 	else: rounds.tick(self,dt)
 	if mode=="practice" or rounds.phase=="juego":
@@ -282,6 +376,7 @@ var last_shots = 0
 func _process(dt):
 	if tour: return
 	if mode=="server": return
+	if mode=="practice" and (paused or clock<=0): return
 	gun.visible = false
 	flash.hide()
 	flame.hide()
@@ -291,6 +386,10 @@ func _process(dt):
 		yard.animate(display_actor,display_state,dt)
 		ui.overlay.hide()
 		return
+	if mode=="" and lobby:
+		lobby_time += dt
+		lobby.rotation.y = .32+.105*sin(lobby_time*.48)
+		yard.animate(lobby,lobby_state,dt)
 	if not state.has(me) or mode=="server":
 		ui.overlay.hide()
 		return
@@ -362,6 +461,7 @@ func inspection(enable):
 	ui.menu.visible = not enable
 	ui.studio.visible = enable
 	if enable:
+		if lobby: lobby.hide()
 		display_actor = yard.fighter(-99,0)
 		display_actor.collision_layer = 0
 		display_actor.position = Vector3(0,0,18)
@@ -370,9 +470,7 @@ func inspection(enable):
 		camera.fov = 59
 	else:
 		display_actor.queue_free()
-		camera.position = Vector3(-12,6,17)
-		camera.look_at(Vector3.ZERO)
-		camera.fov = 76
+		show_lobby()
 
 var flash = null
 var flame

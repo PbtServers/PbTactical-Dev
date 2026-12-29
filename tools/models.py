@@ -151,6 +151,18 @@ def digit(path,r):
  oval(p[-1],(radius*2,)*3,'glove')
  for a,c in zip(p[1:-2],p[2:-1]):
   rod(a.lerp(c,.13),a.lerp(c,.8),r*.93,'rubber',r*.87)
+def flex(path,r):
+ global part
+ if not part.startswith('Digit'):
+  digit(path,r)
+  return
+ key=part
+ digit(path[:3],r)
+ oval(path[2],(r*1.98,)*3,'glove')
+ part='Tip'+key[-1]
+ digit(path[2:],r*.93)
+ part=key
+
 def glove(kind):
  global part
  origin=part
@@ -163,12 +175,12 @@ def glove(kind):
   oval((-.042,.218,-.055),(.084,.131,.066),'glove')
   oval((-.068,.211,-.049),(.04,.09,.062),'pad')
   select_finger(4)
-  digit([(-.06,.175,-.051),(-.061,.193,-.014),(-.053,.212,.011),(-.052,.246,.019),(-.049,.276,.021)],.017)
+  flex([(-.06,.175,-.051),(-.061,.193,-.014),(-.053,.212,.011),(-.052,.246,.019),(-.049,.276,.021)],.017)
   for j in range(4):
    y=.203+j*.025
    z=[-.024,-.009,.002,.006][j]
    select_finger(j)
-   digit([(-.042,y,-.063),(-.009,y,-.065),(.024,y,-.059),(.046,y,-.045),(.052,y,z)],.0118)
+   flex([(-.042,y,-.063),(-.009,y,-.065),(.024,y,-.059),(.046,y,-.045),(.052,y,z)],.0118)
    part=origin
    oval((-.045,y,-.079),(.042,.02,.018),'pad')
   # Palm reinforcement, wrist pull and double row of woven stitches.
@@ -181,11 +193,11 @@ def glove(kind):
  elif kind=='brace':
   oval((-.061,-.053,-.123),(.066,.099,.085),'glove')
   select_finger(4)
-  digit([(-.062,-.073,-.115),(-.062,-.052,-.08),(-.055,-.028,-.068),(-.05,.014,-.069)],.015)
+  flex([(-.062,-.073,-.115),(-.062,-.052,-.08),(-.055,-.028,-.068),(-.05,.014,-.069)],.015)
   for j in range(4):
    z=-.105-j*.019
    select_finger(j)
-   digit([(-.065,-.047,z),(-.048,-.013,z),(-.014,.002,z),(.018,.001,z),(.04,-.017,z)],.0097)
+   flex([(-.065,-.047,z),(-.048,-.013,z),(-.014,.002,z),(.018,.001,z),(.04,-.017,z)],.0097)
  else:
   y=0 if kind=='stick' else -.066
   z=-.038 if kind=='stick' else -.074
@@ -383,6 +395,16 @@ for j in range(-1,2):
  box((x,.263,1.164),(.023,.007,.013),'vest')
 for i in range(-2,3):
  box((i*.052,-.311,1.339),(.044,.03,.046),'fold')
+# Zipped front webbing, topstitching and radio cord.
+for i in [-1,1]:
+ for j in range(11):
+  box((i*.146,.17,1.068+j*.021),(.005,.007,.012),'sand',.001)
+ for j in range(2):
+  box((i*.158,.19,1.353+j*.016),(.049,.008,.006),'belt',.002)
+for j in range(25):
+ a=j/25;d=(j+1)/25
+ def cord(t):return (.224+.012*m.sin(t*m.tau*5),-.106+.285*t,1.314+.14*m.sin(t*m.pi))
+ rod(cord(a),cord(d),.005,'rubber',n=8)
 part='Head'
 def shell(rings,kind,c):
  vs=[];fs=[];n=56
@@ -495,6 +517,10 @@ for i in [-1,1]:
  sleeve((x,0,.949),(x*1.25,foot,.5),.107,.087)
  box((x*1.76,.03,.704),(.079,.15,.197),'fold',.028)
  box((x*1.78,.03,.756),(.084,.16,.075),'vest',.019)
+ for j in range(2):
+  box((x*2.08,.03,.68+j*.057),(.015,.146,.023),'belt',.005)
+ for j in range(7):
+  box((x*1.78+(j-3)*.008,.114,.748),(.004,.003,.008),'sand',.001)
  part='ShinL' if i<0 else 'ShinR'
  sleeve((x*1.22,foot,.509),(x*1.57,foot-.035,.13),.084,.062)
  oval((x*1.25,foot,.511),(.188,.18,.193),'cloth')

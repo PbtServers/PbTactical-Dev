@@ -65,6 +65,18 @@ func _ready():
 		collision(Vector3(p[0],p[1],p[2]),Vector3(size[0],size[1],size[2]),false,entry[2])
 	collision(Vector3(0,-.5,0),Vector3(54,1,64),false,"pavement")
 	for side in [-1,1]:
+		for p in [Vector2(18,1.45),Vector2(-8,16)]:
+			var spool = StaticBody3D.new()
+			add_child(spool)
+			spool.position = Vector3(p.x*side,.665,p.y*side)
+			spool.set_meta("finish","wood")
+			var shape = CollisionShape3D.new()
+			shape.shape = CylinderShape3D.new()
+			shape.shape.radius = .862
+			shape.shape.height = 1.33
+			spool.add_child(shape)
+		for p in [Vector2(20,1.45),Vector2(-10,16)]:
+			collision(Vector3(p.x*side,.57,p.y*side),Vector3(1.45,1.14,1.45),false,"metal")
 		collision(Vector3(0,3,32*side),Vector3(55,6,1))
 		collision(Vector3(27*side,3,0),Vector3(1,6,64))
 		for p in [Vector3(-6,1.4,10),Vector3(11,1.4,5),Vector3(4,1.4,2)]:
@@ -320,7 +332,7 @@ func puff(point,velocity,tint):
 
 func impact(point,normal,finish="concrete"):
 	var metal = finish=="metal"
-	puff(point+normal*.07,normal*.42+Vector3.UP*.38,"bfc5cb" if metal else "cfbfa7")
+	puff(point+normal*.07,normal*.42+Vector3.UP*.38,"bfc5cb" if metal else ("b38c58" if finish=="wood" else "cfbfa7"))
 	var mark = fragment(point+normal*0.006,Vector3(.05,.05,.008),"252329")
 	mark.look_at(mark.global_position+normal,Vector3.RIGHT if absf(normal.y)>.95 else Vector3.UP)
 	mark.rotate_object_local(Vector3.RIGHT,PI/2)

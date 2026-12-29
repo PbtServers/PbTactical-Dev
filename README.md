@@ -1,8 +1,16 @@
 # PbTactical
 
-**0.8.0-dev · Horizon Update · Dique 07 · Godot 4.5.1 · MIT**
+**0.10.0-dev · Frontline Update · Dique 07 · Godot 4.5.1 · MIT**
 
 FPS táctico de PbtServers con entrenamiento individual y partidas por equipos en red local. El mapa, las armas y los personajes se construyen por código. El motor usa el renderizador de compatibilidad OpenGL.
+
+## Inicio y entrenamiento
+
+Abre el menú con `bash ./jugar.sh --portatil`. Tras cargar Dique 07, puedes elegir Entrenar, inspeccionar al operador, ver el recorrido, ajustar vídeo y ratón o acceder a la red local. Esc vuelve desde los submenús. Al abrir el recorrido desde el menú, Esc regresa a la base.
+
+El entrenamiento incluye una cuenta atrás de tres segundos antes de los 90 segundos de práctica. Esc congela el reloj y los objetivos. Puedes reanudar, reiniciar o volver al menú. Al finalizar se muestran bajas, impactos, ataques, porcentaje de acierto y récord local. Enter repite la sesión.
+
+El lanzador acepta los motores de las versiones 0.8 y 0.9 en sus carpetas originales si no está instalado el AppImage 0.10. En ese caso usa siempre los archivos del repositorio local.
 
 ## Iluminación y exposición
 
@@ -16,7 +24,9 @@ El recinto exterior mide 54 × 64 m. Las dos naves abiertas dan sombra a los rec
 
 Los dos talleres se pueden cruzar por las puertas opuestas. Los bancos de trabajo están debajo de ventanas abiertas. La pintura y el hormigón tienen texturas de desgaste generadas por código. Las cuatro luces de los talleres se atenúan con la distancia y se desactivan en el perfil portátil.
 
-Los guantes tienen pulgar, cuatro dedos curvados y refuerzos. El fusil y la pistola usan poses de apoyo distintas. La mano sigue al cargador durante la recarga. En primera persona, los cinco dedos de apoyo giran por separado desde la base durante la recarga. Cada dedo sigue siendo una pieza rígida. La vista externa mantiene el agarre fijo.
+Las rutas de carga incluyen cuatro bobinas de cable y cuatro palés de bidones. El operador adapta el paso a la velocidad y a la dirección de desplazamiento. Las rodillas se flexionan por cinemática inversa según el recorrido de cada pie. El cálculo supone suelo plano y no detecta escalones.
+
+Los guantes tienen pulgar, cuatro dedos curvados y refuerzos. El fusil y la pistola usan poses de apoyo distintas. La mano sigue al cargador durante la recarga. En primera persona, los cinco dedos de apoyo giran por separado desde la base durante la recarga. Cada dedo de apoyo tiene dos segmentos articulados. La vista externa mantiene el agarre fijo.
 
 ## Linux x86-64
 
@@ -26,13 +36,13 @@ Desde la raíz del repositorio actualizado, ejecuta:
 bash ./jugar.sh --demo
 ```
 
-El lanzador usa el motor del AppImage situado en `./build/horizon/` para abrir los archivos locales. Sin el paquete, busca Godot estándar en el PATH. Puedes indicar otro ejecutable mediante `GODOT=godot4 bash ./jugar.sh`. El modo portátil arranca a 960 × 540 con límite de 30 FPS. En el menú puedes cambiar la resolución en ventana, la sensibilidad y el límite de FPS.
+El lanzador usa el motor del AppImage situado en `./build/frontline/` para abrir los archivos locales. Sin el paquete, busca Godot estándar en el PATH. Puedes indicar otro ejecutable mediante `GODOT=godot4 bash ./jugar.sh`. El modo portátil arranca a 960 × 540 con límite de 30 FPS. En el menú puedes cambiar la resolución en ventana, la sensibilidad y el límite de FPS.
 
 Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo directamente. Si falla el montaje FUSE, antepón `APPIMAGE_EXTRACT_AND_RUN=1` al comando. El paquete es para Linux x86-64 con glibc. No incluye los controladores gráficos del sistema.
 
 | Opción del lanzador | Función |
 | --- | --- |
-| `--demo` | Recorrido gráfico automático de 84 s en bucle sin partida ni red |
+| `--demo` | Recorrido gráfico automático de 98 s en bucle sin partida ni red |
 | Sin opciones | Menú con los ajustes guardados |
 | `--portatil` | Perfil de bajo consumo |
 | `--entrenar` | Entrenamiento de 90 segundos, cuatro blancos y récord local |
@@ -42,7 +52,7 @@ Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo direc
 
 ## Windows y desarrollo
 
-Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.8.0-dev.
+Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.10.0-dev.
 
 ## Red local
 
@@ -64,7 +74,7 @@ Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/down
 | Liberar el ratón, volver al menú | Esc y luego M |
 | Repetir entrenamiento terminado | Enter |
 
-El AR-07 tiene 30 balas y la P-12 tiene 12. Cada arma conserva su cargador. Cambiar durante una recarga la cancela. El bastón alcanza 2,1 metros. Caminar despacio y apuntar reducen la dispersión. Esc no detiene la partida.
+El AR-07 tiene 30 balas y la P-12 tiene 12. Cada arma conserva su cargador. Cambiar durante una recarga la cancela. El bastón alcanza 2,1 metros. Caminar despacio y apuntar reducen la dispersión. Esc pausa el entrenamiento individual. En LAN la simulación sigue activa.
 
 ## Estructura y pruebas
 
@@ -89,7 +99,7 @@ El código y los recursos originales generados por este proyecto se distribuyen 
 - [Identidad y marcas](TRADEMARKS.md)
 - [Historial de cambios](CHANGELOG.md)
 
-## Gráficos de la versión 0.8
+## Gráficos de la versión 0.10
 
 El perfil normal activa sombras solares, MSAA 2×, casquillos y luz de fogonazo. El perfil portátil mantiene los modelos, la animación, las marcas de impacto y la atmósfera con menos partículas. El botón de resolución del menú alterna ambos perfiles. El visor del fusil se alinea al mantener pulsado el botón derecho.
 
@@ -101,8 +111,8 @@ En el menú principal pulsa **F4** para inspeccionar el equipo. Arrastra con el 
 
 Tras cambiar recursos, revisa [ASSET_LICENSES.md](ASSET_LICENSES.md) y ejecuta `bash tests/assets.sh`. Verifica la procedencia y el permiso antes de actualizar la lista de huellas. Las huellas detectan diferencias en los archivos y no acreditan titularidad.
 
-## Demo Horizon
+## Demo gráfica
 
-Ejecuta `bash ./jugar.sh --demo` o usa `--demo` directamente con el AppImage. Los doce planos muestran el horizonte, un primer plano del operador, el interior de un taller, los guantes en movimiento, el puerto ampliado, la carretilla con el operador, el agarre y la recarga, el fusil en primera persona, el muelle, el equipo del personaje, la pistola y el pavimento húmedo. Pulsa **T** para volver al taller, **G** para repetir la recarga del fusil y **C** para alternar velocidad normal y cámara lenta (¼). Las flechas saltan de plano, Espacio pausa, F11 alterna pantalla completa y Esc cierra. La demo usa una ventana de 960 × 540 con un límite de 24 FPS y sin MSAA. Conserva sombras solares y una sonda de reflexión estática. Los reflejos representan el entorno fijo, no los jugadores en movimiento. El rendimiento depende de la GPU.
+Ejecuta `bash ./jugar.sh --demo` o usa `--demo` directamente con el AppImage. Los catorce planos muestran la marcha del operador, la zona de carga, el horizonte, un primer plano del operador, el interior de un taller, los guantes en movimiento, el puerto ampliado, la carretilla con el operador, el agarre y la recarga, el fusil en primera persona, el muelle, el equipo del personaje, la pistola y el pavimento húmedo. Pulsa **M** para ver la marcha, **T** para volver al taller, **G** para repetir la recarga del fusil y **C** para alternar velocidad normal y cámara lenta (¼). Las flechas saltan de plano, Espacio pausa, la tecla punto avanza un fotograma y deja la demo en pausa, F11 alterna pantalla completa y Esc cierra. La demo usa una ventana de 960 × 540 con un límite de 24 FPS y sin MSAA. Conserva sombras solares y una sonda de reflexión estática. Los reflejos representan el entorno fijo, no los jugadores en movimiento. El rendimiento depende de la GPU.
 
 La textura `art/clouds.png` se regenera con `blender -b -t 4 -P tools/clouds.py`. El escenario `art/dock.glb` se regenera por separado con `blender -b -t 4 -P tools/dock.py`. El script sobrescribe el mapa y las colisiones de los talleres en `scripts/world/halls.json`. El cliente y el servidor leen el mismo archivo desde `scripts/world/yard.gd`.
