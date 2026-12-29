@@ -1,10 +1,11 @@
 extends Node
 
 const SECONDS = 7.0
-const COUNT = 8
-var index = 5
+const COUNT = 10
+var index = 8
 var time = 0.0
 var frozen = false
+var slow = false
 var camera
 var guns
 var yard
@@ -49,6 +50,12 @@ func _input(e):
 		match e.keycode:
 			KEY_ESCAPE: get_tree().quit()
 			KEY_SPACE: frozen = not frozen
+			KEY_C: slow = not slow
+			KEY_T,KEY_G:
+				index = 8 if e.keycode==KEY_T else 9
+				time = .48
+				frozen = false
+				show_frame(.04)
 			KEY_LEFT,KEY_RIGHT:
 				index = posmod(index+(-1 if e.keycode==KEY_LEFT else 1),COUNT)
 				time = 0.5
@@ -59,7 +66,8 @@ func _input(e):
 
 func _process(dt):
 	if frozen: return
-	time += minf(dt,.15)
+	dt = minf(dt,.15)*(.25 if slow else 1.0)
+	time += dt
 	if time>=SECONDS:
 		index = (index+1)%COUNT
 		time = 0
@@ -75,7 +83,8 @@ func show_frame(dt):
 	fade.color.a = 1.0-smoothstep(0.0,.38,minf(time,SECONDS-time))
 	for weapon in guns: weapon.hide()
 	var handling = preload("res://scripts/world/handling.gd")
-	if index!=7: handling.pose(guns[0],0,0)
+	if index not in [7,9]: handling.pose(guns[0],0,0)
+	handling.pose(guns[1],1,smoothstep(1.3,5.7,time) if index==3 else 0.0)
 	cast[0].position = Vector3(-.75,0,-1)
 	cast[0].rotation.y = PI-.22
 	cast[1].position = Vector3(3.6,0,-5)
@@ -113,5 +122,16 @@ func show_frame(dt):
 			guns[0].position = Vector3(-.123,-.028+sin(phase*PI)*.107,-.71)
 			guns[0].rotation = Vector3(.08,-1.04-.48*t,-.17*sin(phase*PI))
 			handling.pose(guns[0],0,phase)
+		8:
+			cast[0].position = Vector3(10.44,0,10.05)
+			cast[0].rotation.y = PI+.15
+			frame_camera(Vector3(11.62-t*.91,1.54-.1*t,20.75-8.32*t),Vector3(10.62+t*.7,1.48,9.3),67)
+		9:
+			frame_camera(Vector3(10.8,1.48,12.4),Vector3(14,1.46,13),52)
+			guns[0].show()
+			var cycle = smoothstep(.85,6.1,time)
+			guns[0].position = Vector3(-.093,.025+.124*sin(PI*cycle),-.592)
+			guns[0].rotation = Vector3(.06,-1.47+.48*t,.19*sin(PI*t))
+			handling.pose(guns[0],0,cycle)
 	for actor in cast:
 		if actor.visible: yard.animate(actor,status,dt)

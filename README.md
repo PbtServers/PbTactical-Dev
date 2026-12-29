@@ -1,6 +1,6 @@
 # PbTactical
 
-**0.6.0-dev · Realism Update · Dique 07 · Godot 4.5.1 · MIT**
+**0.7.0-dev · Harbor Update · Dique 07 · Godot 4.5.1 · MIT**
 
 FPS táctico de PbtServers con entrenamiento individual y partidas por equipos en red local. El mapa, las armas y los personajes se construyen por código. El motor usa el renderizador de compatibilidad OpenGL.
 
@@ -8,7 +8,9 @@ FPS táctico de PbtServers con entrenamiento individual y partidas por equipos e
 
 El recinto exterior mide 54 × 64 m. Las dos naves abiertas dan sombra a los recorridos laterales. El centro conserva sus pasos entre contenedores y la carretilla ofrece cobertura junto al carril oeste. Las salidas se han desplazado a los extremos del puerto.
 
-Los guantes tienen pulgar, cuatro dedos curvados y refuerzos. El fusil y la pistola usan poses de apoyo distintas. La mano sigue al cargador durante la recarga. Cada pose tiene geometría fija y los dedos no se articulan de forma independiente.
+Los dos talleres se pueden cruzar por las puertas opuestas. Los bancos de trabajo están debajo de ventanas abiertas. La pintura y el hormigón tienen texturas de desgaste generadas por código. Las cuatro luces de los talleres se atenúan con la distancia y se desactivan en el perfil portátil.
+
+Los guantes tienen pulgar, cuatro dedos curvados y refuerzos. El fusil y la pistola usan poses de apoyo distintas. La mano sigue al cargador durante la recarga. En primera persona, los cinco dedos de apoyo giran por separado desde la base durante la recarga. Cada dedo sigue siendo una pieza rígida. La vista externa mantiene el agarre fijo.
 
 ## Linux x86-64
 
@@ -18,13 +20,13 @@ Desde la raíz del repositorio actualizado, ejecuta:
 bash ./jugar.sh --demo
 ```
 
-El lanzador usa el motor del AppImage situado en `./build/realism/` para abrir los archivos locales. Sin el paquete, busca Godot estándar en el PATH. Puedes indicar otro ejecutable mediante `GODOT=godot4 bash ./jugar.sh`. El modo portátil arranca a 960 × 540 con límite de 30 FPS. En el menú puedes cambiar la resolución en ventana, la sensibilidad y el límite de FPS.
+El lanzador usa el motor del AppImage situado en `./build/harbor/` para abrir los archivos locales. Sin el paquete, busca Godot estándar en el PATH. Puedes indicar otro ejecutable mediante `GODOT=godot4 bash ./jugar.sh`. El modo portátil arranca a 960 × 540 con límite de 30 FPS. En el menú puedes cambiar la resolución en ventana, la sensibilidad y el límite de FPS.
 
 Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo directamente. Si falla el montaje FUSE, antepón `APPIMAGE_EXTRACT_AND_RUN=1` al comando. El paquete es para Linux x86-64 con glibc. No incluye los controladores gráficos del sistema.
 
 | Opción del lanzador | Función |
 | --- | --- |
-| `--demo` | Recorrido gráfico automático de 56 s en bucle sin partida ni red |
+| `--demo` | Recorrido gráfico automático de 70 s en bucle sin partida ni red |
 | Sin opciones | Menú con los ajustes guardados |
 | `--portatil` | Perfil de bajo consumo |
 | `--entrenar` | Entrenamiento de 90 segundos, cuatro blancos y récord local |
@@ -34,7 +36,7 @@ Para jugar sin repositorio, da permiso de ejecución al AppImage y ábrelo direc
 
 ## Windows y desarrollo
 
-Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.6.0-dev.
+Importa `project.godot` con [Godot 4.5.1 estándar](https://godotengine.org/download/archive/4.5.1-stable/) y pulsa F5. No necesitas .NET. El paquete portátil Windows 0.1.0-dev corresponde a la versión anterior. Todos los participantes deben usar la misma versión 0.7.0-dev.
 
 ## Red local
 
@@ -81,7 +83,7 @@ El código y los recursos originales generados por este proyecto se distribuyen 
 - [Identidad y marcas](TRADEMARKS.md)
 - [Historial de cambios](CHANGELOG.md)
 
-## Gráficos de la versión 0.6
+## Gráficos de la versión 0.7
 
 El perfil normal activa sombras solares, MSAA 2×, casquillos y luz de fogonazo. El perfil portátil mantiene los modelos, la animación, las marcas de impacto y la atmósfera con menos partículas. El botón de resolución del menú alterna ambos perfiles. El visor del fusil se alinea al mantener pulsado el botón derecho.
 
@@ -93,8 +95,8 @@ En el menú principal pulsa **F4** para inspeccionar el equipo. Arrastra con el 
 
 Tras cambiar recursos, revisa [ASSET_LICENSES.md](ASSET_LICENSES.md) y ejecuta `bash tests/assets.sh`. Verifica la procedencia y el permiso antes de actualizar la lista de huellas. Las huellas detectan diferencias en los archivos y no acreditan titularidad.
 
-## Demo Realism
+## Demo Harbor
 
-Ejecuta `bash ./jugar.sh --demo` o usa `--demo` directamente con el AppImage. Los ocho planos muestran el puerto ampliado, la carretilla con el operador, el agarre y la recarga, el fusil en primera persona, el muelle, el equipo del personaje, la pistola y el pavimento húmedo. Las flechas saltan de plano, Espacio pausa, F11 alterna pantalla completa y Esc cierra. La demo usa una ventana de 960 × 540 con un límite de 24 FPS y sin MSAA. Conserva sombras solares y una sonda de reflexión estática. Los reflejos representan el entorno fijo, no los jugadores en movimiento. El rendimiento depende de la GPU.
+Ejecuta `bash ./jugar.sh --demo` o usa `--demo` directamente con el AppImage. Los diez planos muestran el interior de un taller, los guantes en movimiento, el puerto ampliado, la carretilla con el operador, el agarre y la recarga, el fusil en primera persona, el muelle, el equipo del personaje, la pistola y el pavimento húmedo. Pulsa **T** para volver al taller, **G** para repetir la recarga del fusil y **C** para alternar velocidad normal y cámara lenta (¼). Las flechas saltan de plano, Espacio pausa, F11 alterna pantalla completa y Esc cierra. La demo usa una ventana de 960 × 540 con un límite de 24 FPS y sin MSAA. Conserva sombras solares y una sonda de reflexión estática. Los reflejos representan el entorno fijo, no los jugadores en movimiento. El rendimiento depende de la GPU.
 
-El escenario `art/dock.glb` se regenera por separado con `blender -b -t 4 -P tools/dock.py`. El script sobrescribe el mapa visual. Los volúmenes de colisión están definidos en `scripts/world/yard.gd`.
+El escenario `art/dock.glb` se regenera por separado con `blender -b -t 4 -P tools/dock.py`. El script sobrescribe el mapa y las colisiones de los talleres en `scripts/world/halls.json`. El cliente y el servidor leen el mismo archivo desde `scripts/world/yard.gd`.

@@ -6,6 +6,7 @@ var probe
 var environment
 var weather = []
 var contacts
+var work_lights = []
 
 func collision(pos,size,barrier=false,finish="concrete"):
 	var base = StaticBody3D.new()
@@ -50,6 +51,11 @@ func fragment(pos,size,tint):
 	return mesh
 
 func _ready():
+	var halls = JSON.parse_string(FileAccess.get_file_as_string("res://scripts/world/halls.json"))
+	for entry in halls:
+		var p = entry[0]
+		var size = entry[1]
+		collision(Vector3(p[0],p[1],p[2]),Vector3(size[0],size[1],size[2]),false,entry[2])
 	collision(Vector3(0,-.5,0),Vector3(54,1,64),false,"pavement")
 	for side in [-1,1]:
 		collision(Vector3(0,3,32*side),Vector3(55,6,1))
@@ -60,7 +66,7 @@ func _ready():
 			collision(Vector3(p.x*side,p.y,p.z*side),Vector3.ZERO,true)
 		for p in [Vector2(19,14),Vector2(13,-20),Vector2(-7,-23),Vector2(17,-7),Vector2(-21,-24)]:
 			collision(Vector3(p.x*side,1.4,p.y*side),Vector3(5,2.8,3),false,"metal")
-		for p in [Vector2(12,18),Vector2(-15,12),Vector2(3,-21),Vector2(21,-17),Vector2(-17,-2)]:
+		for p in [Vector2(14,18),Vector2(-15,12),Vector2(3,-21),Vector2(21,-17),Vector2(-17,-2)]:
 			collision(Vector3(p.x*side,.55,p.y*side),Vector3.ZERO,true)
 		collision(Vector3(19*side,4.73,0),Vector3(7.5,.4,20),false,"metal")
 		for dx in [-3.1,3.1]:
@@ -88,6 +94,26 @@ func _ready():
 	finish_surfaces()
 	contacts = preload("res://scripts/world/contact.gd").build(self)
 	for side in [-1,1]:
+		for offset in [-1.65,1.65]:
+			var bulb = OmniLight3D.new()
+			bulb.position = Vector3(11*side,2.95,13*side+offset)
+			bulb.light_color = Color("ffe4ba")
+			bulb.light_energy = 2.15
+			bulb.omni_range = 4.25
+			bulb.distance_fade_enabled = true
+			bulb.distance_fade_begin = 12.0
+			bulb.distance_fade_length = 8.0
+			bulb.shadow_enabled = false
+			add_child(bulb)
+			work_lights.append(bulb)
+		for end in [-1,1]:
+			var tag = Label3D.new()
+			tag.text = "TALLER   /   01" if side==1 else "TALLER   /   02"
+			tag.position = Vector3(11*side,3.44,13*side+end*3.643)
+			tag.rotation.y = PI if end<0 else 0
+			tag.font_size = 72
+			tag.pixel_size = .004
+			add_child(tag)
 		var sign = Label3D.new()
 		sign.text = "DIQUE    /    07"
 		sign.font_size = 100
@@ -219,7 +245,7 @@ func finish_surfaces():
 		for idx in piece.mesh.get_surface_count():
 			var mat = piece.mesh.surface_get_material(idx)
 			if not mat: continue
-			if mat.resource_name in ["concrete","wall","rust","teal","iron","roof","silo"]:
+			if mat.resource_name in ["concrete","wall","rust","teal","iron","roof","silo","tile","enamel"]:
 				mat.normal_texture = relief
 				mat.normal_scale = .68 if mat.resource_name in ["concrete","wall"] else .14
 				mat.roughness_texture = grain
@@ -235,6 +261,7 @@ func quality(low):
 	if dedicated: return
 	sun.shadow_enabled = not low
 	contacts.visible = not low
+	for bulb in work_lights: bulb.visible = not low
 	probe.visible = not low
 	for mat in weather: mat.normal_enabled = not low
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X

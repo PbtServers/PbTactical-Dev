@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.7.0-dev · Harbor Update
+
+- Dos talleres transitables con iluminación interior, ventanas y bancos de trabajo.
+- Desgaste procedural de pintura, suelos y hormigón.
+- Apertura y cierre de los cinco dedos de apoyo del fusil y la pistola en primera persona.
+- Demo de 70 segundos con acceso directo a los talleres (T), los guantes (G) y cámara lenta (C).
+- Comprobación de paso con cápsula y de la vuelta de cada dedo a su pose inicial.
+
 ## 0.6.0-dev · Realism Update
 
 - Dique 07 pasa de 34 × 44 a 54 × 64 m con dos rutas cubiertas, seis depósitos interiores, nuevos talleres, vegetación y carretilla.

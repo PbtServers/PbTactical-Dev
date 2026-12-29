@@ -133,21 +133,39 @@ def digit(path,r):
  for a,c in zip(p[1:-2],p[2:-1]):
   rod(a.lerp(c,.13),a.lerp(c,.8),r*.93,'rubber',r*.87)
 def glove(kind):
+ global part
+ origin=part
+ # Keep third-person fingers batched with the forearm.
+ def select_finger(index):
+  global part
+  if origin=='Support':part='Digit'+str(index)
+
  if kind=='rail':
   oval((-.042,.218,-.055),(.084,.131,.066),'glove')
   oval((-.068,.211,-.049),(.04,.09,.062),'pad')
+  select_finger(4)
   digit([(-.06,.175,-.051),(-.061,.193,-.014),(-.053,.212,.011),(-.052,.246,.019),(-.049,.276,.021)],.017)
   for j in range(4):
    y=.203+j*.025
    z=[-.024,-.009,.002,.006][j]
+   select_finger(j)
    digit([(-.042,y,-.063),(-.009,y,-.065),(.024,y,-.059),(.046,y,-.045),(.052,y,z)],.0118)
+   part=origin
    oval((-.045,y,-.079),(.042,.02,.018),'pad')
+  # Palm reinforcement, wrist pull and double row of woven stitches.
+  pad=oval((-.077,.196,-.057),(.03,.067,.052),'belt')
+  pad.rotation_euler.x=.27
+  for k in [-1,1]:
+   for n in range(9):
+    box((-.091,.176+n*.005,-.054+k*.012),(.0015,.003,.0015),'sand')
   for j in range(7):box((-.087,.187+j*.008,-.049),(.002,.005,.002),'sand')
  elif kind=='brace':
   oval((-.061,-.053,-.123),(.066,.099,.085),'glove')
+  select_finger(4)
   digit([(-.062,-.073,-.115),(-.062,-.052,-.08),(-.055,-.028,-.068),(-.05,.014,-.069)],.015)
   for j in range(4):
    z=-.105-j*.019
+   select_finger(j)
    digit([(-.065,-.047,z),(-.048,-.013,z),(-.014,.002,z),(.018,.001,z),(.04,-.017,z)],.0097)
  else:
   y=0 if kind=='stick' else -.066
@@ -161,6 +179,7 @@ def glove(kind):
    digit([(.043,y-.014,h),(.046,y+.013,h),(.03,y+d-.006,h),(.006,y+d,h),(-.019,y+d-.003,h),(-.031,y+d-.021,h)],.011)
    oval((.058,y+.006,h),(.021,.028,.019),'rubber')
    box((.072,y-.02,h-.004),(.002,.016,.001),'sand')
+ part=origin
 def arm(a,w,kind):
  sleeve(a,w,.066,.044)
  v=Vector(w)-Vector(a)

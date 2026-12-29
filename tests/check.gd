@@ -39,6 +39,29 @@ func run():
 	verify(g.yard.marks.size()==1,"impacto")
 	verify(g.yard.haze.size()==1,"polvo")
 	var handling = preload("res://scripts/world/handling.gd")
+	for side in [-1,1]:
+		var center = Vector3(11*side,1.58,13*side)
+		var space = g.get_world_3d().direct_space_state
+		var sweep = PhysicsShapeQueryParameters3D.new()
+		sweep.shape = CapsuleShape3D.new()
+		sweep.shape.height = 1.8
+		sweep.shape.radius = .36
+		sweep.transform = Transform3D(Basis.IDENTITY,center+Vector3(0,-.63,4.24))
+		sweep.motion = Vector3.FORWARD*8.48
+		verify(space.cast_motion(sweep)[0]>.999,"paso completo por el taller")
+		for axis in [Vector3.RIGHT,Vector3.FORWARD]:
+			var ray = PhysicsRayQueryParameters3D.create(center-axis*4,center+axis*4,1)
+			verify(space.intersect_ray(ray).is_empty(),"paso y ventanas")
+		var roof = space.intersect_ray(PhysicsRayQueryParameters3D.create(center,center+Vector3.UP*4,1))
+		verify(not roof.is_empty() and absf(roof.position.y-3.7)<.02,"techo")
+	for weapon in 2:
+		var gun = g.guns[weapon]
+		handling.pose(gun,weapon,.15)
+		for i in 5:
+			verify(not gun.get_node("Digit"+str(i)).basis.is_equal_approx(gun.get_node("Support").basis),"dedo en apertura")
+		handling.pose(gun,weapon,1)
+		for i in 5:
+			verify(gun.get_node("Digit"+str(i)).transform.is_equal_approx(Transform3D.IDENTITY),"retorno de dedo")
 	handling.pose(g.guns[0],0,.5)
 	verify(g.guns[0].get_node("Magazine").position.y<-.2,"extracción")
 	handling.pose(g.guns[0],0,1.0)

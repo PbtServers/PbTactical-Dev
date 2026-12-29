@@ -199,7 +199,7 @@ for side in [-1,1]:
 for s in [-1,1]:
  for x,y in [(19,-14),(13,20),(-7,23),(17,7),(-21,24)]:
   cargo(s*x,s*y,'rust' if s>0 else 'teal')
- for x,y in [(12,-18),(-15,-12),(3,21),(21,17),(-17,2)]:
+ for x,y in [(14,-18),(-15,-12),(3,21),(21,17),(-17,2)]:
   jersey(x*s,y*s)
  for i in [-1,1]:
   x=19*s+i*3.1
@@ -233,6 +233,81 @@ for s in [-1,1]:
   slab('stripe',s*24.46,-28+j*4,.006,.12,2,.006)
   slab('gold',-23+j*3.25,s*28,.007,1.67,.11,.007)
 
+# The same wall schedule drives geometry and server collisions.
+import json
+shell=[]
+material('enamel','295361',.25,.48)
+material('amber','e28c36',.32,.42)
+material('tile','716e66',0,.63)
+material('lamp','fef4d4',0,.35)
+lamp=mats['lamp'].node_tree.nodes.get('Principled BSDF')
+lamp.inputs['Emission Color'].default_value=(1,.84,.57,1)
+lamp.inputs['Emission Strength'].default_value=3
+def hall(side):
+ x=11*side;y=-13*side
+ trim='enamel' if side>0 else 'rust'
+ def piece(k,u,v,z,w,d,h,solid=False,r=0):
+  slab(k,x+u,y+v,z,w,d,h,r)
+  if solid:shell.append([[x+u,z,-y-v],[w,h,d],'concrete' if k in ['wall','concrete'] else 'metal'])
+ def tube(k,a,c,r):
+  pipe(k,(x+a[0],y+a[1],a[2]),(x+c[0],y+c[1],c[2]),r,12)
+ piece('tile',0,0,.009,5.86,6.85,.016)
+ piece('roof',0,0,3.8,6.52,7.56,.2,True)
+ for j in range(25):piece('zinc',-3+j*.25,0,3.94,.04,7.51,.09)
+ for j in range(-4,5):piece('iron',j*.62,0,.019,.008,6.83,.002)
+ for j in range(-5,6):piece('iron',0,j*.62,.019,5.83,.008,.002)
+ for i in [-1,1]:
+  # Passage through both ends and open observation windows on both sides.
+  for k in [-1,1]:
+   piece('wall',2.1*k,3.5*i,1.35,1.8,.22,2.7,True)
+   piece(trim,2.1*k,3.5*i,.49,1.8,.246,.98)
+   piece('concrete',3*i,2.43*k,1.85,.22,2.36,3.7,True)
+   piece(trim,3*i,2.43*k,.49,.25,2.36,.98)
+   piece('iron',1.22*k,3.5*i,1.36,.119,.37,2.72)
+   for j in range(6):
+    piece('gold' if j%2 else 'tire',1.23*k,3.5*i,.14+.235*j,.132,.38,.225)
+   piece('iron',3*i,1.26*k,1.88,.27,.078,1.58)
+   tube('zinc',(2.74*k,3.7*i,.09),(2.74*k,3.7*i,3.76),.064)
+   for h in [.26,1.43,2.79]:tube('iron',(2.74*k,3.7*i,h),(2.74*k,3.7*i,h+.057),.084)
+  piece('wall',0,3.5*i,3.2,6,.22,1,True)
+  piece(trim,0,3.5*i,3.28,5.9,.26,.66)
+  piece('iron',0,3.5*i,2.73,2.6,.41,.13)
+  piece('concrete',3*i,0,.55,.22,2.5,1.1,True)
+  piece(trim,3*i,0,.49,.25,2.51,.98)
+  piece('concrete',3*i,0,3.16,.22,2.5,1.08,True)
+  piece('zinc',3*i,0,1.1,.42,2.73,.076,False,.012)
+  piece('iron',3*i,0,2.62,.31,2.62,.089)
+  for j in range(4):piece('iron',3*i,0,2.74+j*.082,.28,2.58,.032)
+  piece('iron',0,3.78*i,3.04,3.03,.47,.12)
+  piece('lamp',0,3.81*i,2.97,1.46,.11,.027)
+  piece('iron',0,1.65*i,3.54,5.83,.18,.24)
+  piece('iron',0,1.65*i,3.33,2.65,.36,.15)
+  for j in [-1,1]:piece('lamp',0,1.65*i+j*.095,3.24,2.55,.069,.056)
+  for j in range(3):tube('amber' if j==1 else 'iron',(i*(2.27+j*.18),-3.39,3.32),(i*(2.27+j*.18),3.39,3.32),.059)
+  piece('gold',1.14*i,0,.021,.054,6.84,.002)
+  # Service cabinets with breaker panels, slotted vents, latches and gauges
+  for j in range(3):
+   v=i*(1.71+j*.604);u=i*2.52
+   piece('iron',u,v,1.04,.68,.59,2.08,True,.022)
+   piece('roof',u-i*.35,v,1.05,.043,.55,1.92,False,.011)
+   for k in range(7):piece('tire',u-i*.38,v,.27+k*.043,.025,.39,.02)
+   piece('tire',u-i*.384,v,1.52,.04,.41,.38)
+   for k in range(3):
+    a=v-.123+k*.12
+    tube(['red','gold','lamp'][k],(u-i*.41,a,1.48),(u-i*.432,a,1.48),.032)
+   piece('stripe',u-i*.41,v,1.617,.023,.31,.069)
+   piece('zinc',u-i*.4,v+.18,1.06,.051,.035,.23,False,.012)
+   tube('iron',(u,v,2.07),(u,v,3.31),.038)
+  # Low workbench under the aperture.
+  piece('iron',2.49*i,0,.437,.75,2.12,.87,True,.015)
+  piece('zinc',2.49*i,0,.9,.82,2.21,.06,False,.012)
+  for j in range(3):
+   for k in range(3):
+    piece(trim,2.11*i,(j-1)*.674,.22+k*.24,.026,.64,.217)
+    piece('zinc',2.08*i,(j-1)*.674,.27+k*.24,.056,.28,.029)
+for side in [-1,1]:hall(side)
+with open('scripts/world/halls.json','w') as f:json.dump(shell,f,indent=None,separators=(',',':'))
+
 for (key,r),(v,f,smooth) in batches.items():
  mesh=b.data.meshes.new(key);mesh.from_pydata(v,[],f);mesh.update()
  for poly,sm in zip(mesh.polygons,smooth):poly.use_smooth=sm
@@ -254,13 +329,13 @@ d=np.minimum(np.arange(size)%256,256-np.arange(size)%256)
 seam=(np.minimum(d[:,None],d[None,:])<1.6)*.23
 height=(field(84)*.09+grain*.08-seam)*(1-wet)
 dx,dy=np.gradient(height)
-def texture(name,channels,target):
+def texture(name,channels,target,key='asphalt'):
  pix=np.ones((size,size,4),dtype='float32')
  for j,c in enumerate(channels):pix[:,:,j]=np.clip(c,0,1)
  im=b.data.images.new(name,width=size,height=size,alpha=False)
  if target!='Base Color':im.colorspace_settings.name='Non-Color'
  im.pixels.foreach_set(pix.ravel());im.pack()
- nodes=mats['asphalt'].node_tree;tex=nodes.nodes.new('ShaderNodeTexImage');tex.image=im
+ nodes=mats[key].node_tree;tex=nodes.nodes.new('ShaderNodeTexImage');tex.image=im
  pin=nodes.nodes.get('Principled BSDF').inputs[target]
  if target=='Normal':
   norm=nodes.nodes.new('ShaderNodeNormalMap');nodes.links.new(tex.outputs['Color'],norm.inputs['Color']);nodes.links.new(norm.outputs[0],pin)
@@ -271,4 +346,24 @@ r=.82-.72*wet+.08*height
 texture('Water',[r,r,r],'Roughness')
 texture('Grain',[.5-dy,.5-dx,.99],'Normal')
 for uv in ground.data.uv_layers.active.data:uv.uv*=7
+# UV projection in metres keeps weathering at a consistent scale.
+for o in b.context.scene.objects:
+ if o.type!='MESH' or o.data.materials[0].name not in ['wall','tile','concrete','teal','rust','enamel']:continue
+ mesh=o.data;uv=mesh.uv_layers.new()
+ for f in mesh.polygons:
+  axis=max(range(3),key=lambda j:abs(f.normal[j]))
+  for k in f.loop_indices:
+   p=mesh.vertices[mesh.loops[k].vertex_index].co
+   uv.data[k].uv=(p[1 if axis==0 else 0]/4,p[1 if axis==2 else 2]/4)
+size=512
+dust=field(8)*.047+field(38)*.038+field(163)*.07+rng.normal(0,.067,(size,size))
+drip=field(84)[np.arange(size)//8,:]
+drip*=np.sin(np.arange(size)*m.pi/size)[:,None]**2
+for key in ['wall','tile','concrete','teal','rust','enamel']:
+ node=mats[key].node_tree.nodes.get('Principled BSDF')
+ col=np.array(node.inputs['Base Color'].default_value[:3])**(1/2.2)
+ tone=1+dust+np.minimum(drip,0)*.14
+ if key in ['teal','rust','enamel']:tone=1+dust*.54+np.minimum(drip,0)*.12
+ texture('Weather_'+key,[c*tone for c in col],'Base Color',key)
+
 b.ops.export_scene.gltf(filepath=os.path.abspath('art/dock.glb'),export_format='GLB',export_apply=True,export_yup=True,export_animations=False)

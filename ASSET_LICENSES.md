@@ -1,6 +1,6 @@
 # Inventario de recursos
 
-## Versión 0.6.0-dev
+## Versión 0.7.0-dev
 
 | Recurso | Procedencia | Condiciones |
 | --- | --- | --- |
@@ -38,3 +38,7 @@ Las superficies del pavimento y los patrones de humedad se calculan con ruido de
 ## Realism Update
 
 Los guantes y el desgaste se generan con tools/models.py. La ampliación, la carretilla, la vegetación y los talleres proceden de tools/dock.py. Las sombras de contacto, el humo y las poses se definen en scripts/world/contact.gd, yard.gd y handling.gd. Estas incorporaciones usan la licencia MIT del proyecto. No se han importado modelos, mapas, sonidos, marcas ni texturas de otros juegos.
+
+## Harbor Update
+
+Las piezas de los talleres, sus colisiones y las texturas de desgaste se generan con tools/dock.py. El archivo scripts/world/halls.json contiene medidas y materiales de colisión. Los dedos separados proceden de tools/models.py y se animan con scripts/world/handling.gd. Estas incorporaciones usan la licencia MIT del proyecto y no añaden recursos externos.
